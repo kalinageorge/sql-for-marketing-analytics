@@ -1,7 +1,8 @@
 // Offline support: cache the app shell on install, serve cache-first, refresh in the background.
-const CACHE = 'sql-mkt-v1';
+const CACHE = 'sql-mkt-v3';
 const SHELL = ['./', 'index.html', 'course.js', 'vendor/sql-asm.js', 'manifest.webmanifest',
-  'assets/zen-dots-latin.woff2', 'assets/star.webp', 'assets/cat.webp',
+  'assets/zen-dots-latin.woff2', 'assets/cat.webp',
+  'assets/magnifier.webp', 'assets/dashboard.webp', 'assets/grapes.webp', 'assets/robot.webp', 'assets/tv.webp', 'assets/flower.webp', 'assets/star.webp',
   'assets/favicon-32.png', 'assets/favicon-192.png', 'assets/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

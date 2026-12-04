@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL for Marketing Analytics</title>
 <meta name="description" content="Helping you learn and refresh SQL skills for marketing analytics purposes. Lessons, a cheat-sheet booklet and 22 graded exercises that run real SQL in your browser.">
-<meta name="theme-color" content="#ffa9f9">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -14,53 +15,66 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Brand: LadyDebug_ — pastel pink ground, ink #17151c, pink #ffa9f9, butter yellow #fff7ad, lavender #e5dfff,
-   Zen Dots for headings, pill buttons, pixel-art accents. Code in JetBrains Mono (falls back offline). */
+/* Calm, Apple-style reading surface: neutral ground, one pink accent used sparingly, hairlines instead of boxes,
+   system type for reading, Zen Dots only for the page titles (brand). Code in JetBrains Mono (falls back offline). */
 @font-face{font-family:'Zen Dots';font-style:normal;font-weight:400;font-display:swap;src:url('assets/zen-dots-latin.woff2') format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#fdf6fd,#17151c);--ink:light-dark(#17151c,#fdf6fd);--mute:light-dark(#5d5866,#b3adbd);--panel:light-dark(#e5dfff,#2c2640);--soft:light-dark(#ffffff,#211e29);--line:light-dark(#d9cfe0,#3b3549);--pink:#ffa9f9;--yel:#fff7ad;--ok:light-dark(#0b6b3a,#6fd39b);--bad:light-dark(#a3271a,#ff8a7a)}
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbfd,#111113);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);
+  --surface:light-dark(#f2f2f5,#1c1c1f);--field:light-dark(#ffffff,#18181b);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));
+  --accent:light-dark(#b02679,#ff9bea);--accent-soft:light-dark(rgba(176,38,121,.08),rgba(255,155,234,.12));
+  --ok:light-dark(#1d7a46,#6fd39b);--ld-pink:#ffa9f9;--ld-yellow:#fff7ad;--ld-blue:#cfe8ff;--bad:light-dark(#b3261e,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
-h1,h2{font-family:'Zen Dots',"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.01em}
-h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
-code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
-code{font-size:.88em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1{font-family:'Zen Dots',-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-weight:400;letter-spacing:-.01em}
+h2,h3{font-weight:600;letter-spacing:-.015em}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+p,li{text-wrap:pretty}
+a{color:var(--accent)}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-size:.86em;background:var(--surface);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--soft);color:var(--ink);border-radius:999px;cursor:pointer}
-button:hover{background:var(--panel)}
-button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
-.ld{font-family:"Times New Roman",Times,serif;font-style:italic;background:var(--yel);color:#17151c;padding:0 .3em}
+button{font:inherit;font-size:15px;font-weight:500;min-height:40px;padding:0 14px;border:0;background:transparent;color:var(--accent);border-radius:8px;cursor:pointer;transition:background-color .15s,transform .1s ease-out}
+button:hover{background:var(--accent-soft)}
+button:active{transform:scale(.97)}
+button.pri{background:var(--ink);color:var(--bg);padding:0 18px}button.pri:hover{background:var(--ink);opacity:.86}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.foot{padding-block:40px 48px;margin-top:48px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.foot a{color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,20px)}
+.ld{font-family:"Times New Roman",Times,serif;font-style:italic}
+.tag{background:var(--ld-yellow);color:#17151c;padding:1px 10px 3px}
+.hl{background:var(--ld-blue);color:#17151c;padding:0 4px;border-radius:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:12px}
-.brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto;font-weight:700;color:var(--ink);text-decoration:none}
-.brand img{width:28px;height:28px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+@media (prefers-reduced-transparency:reduce){.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none}
 @media(max-width:600px){.top{position:static}}
-.nav{display:flex;gap:6px;flex-wrap:wrap}
-.nav a{color:var(--ink);text-decoration:none;padding:9px 16px;border:1.5px solid var(--ink);border-radius:999px;font-size:15px}
-.nav a[aria-current=page]{background:var(--panel)}
-.meter{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
-.meter i{display:block;width:120px;height:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
-.meter i span{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
-.hero{padding:clamp(36px,6vw,72px) 0 22px;position:relative}
-.hero h1{font-size:clamp(30px,5.4vw,52px);max-width:15ch}
-.hero .by{display:inline-block;font-size:clamp(20px,2.6vw,28px);margin-top:14px}
-.hero p{max-width:62ch;color:var(--mute);margin:16px 0 0}
+.nav{display:flex;gap:20px;flex-wrap:wrap}
+.nav a{color:var(--mute);text-decoration:none;font-size:15px;padding-block:6px}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink);font-weight:600}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meter i{display:block;width:80px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.meter i span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.hero{padding:clamp(48px,8vw,96px) 0 32px;position:relative}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:15ch}
+.hero .by{display:block;font-size:clamp(20px,2.4vw,26px);margin-top:16px}
+.hero::before{content:"";position:absolute;z-index:-1;width:min(560px,90vw);aspect-ratio:1;left:-12%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,169,249,.38) 0%,rgba(255,169,249,.16) 42%,rgba(255,169,249,0) 70%);filter:blur(10px);pointer-events:none}
+@media (prefers-color-scheme:dark){.hero::before{opacity:.45}}
+.hero p{max-width:60ch;color:var(--mute);margin:20px 0 0;font-size:19px;line-height:1.55}
 .hero .px{position:absolute;image-rendering:pixelated;pointer-events:none}
-.hero .star{width:44px;right:22%;top:28px;animation:bob 3.4s ease-in-out infinite}
-.hero .cat{width:76px;right:2%;top:96px}
-@keyframes bob{50%{transform:translateY(-6px) rotate(8deg)}}
-@media(max-width:700px){.hero .star{right:4%;top:4px;width:30px}.hero .cat{display:none}}
-.status{font-size:14px;margin-top:12px;color:var(--mute)}
+.hero .cat{width:64px;right:0;top:clamp(48px,8vw,96px);opacity:.9}
+@media(max-width:700px){.hero .cat{display:none}}
+.status{max-width:none !important;font-size:14px !important;margin-top:16px !important;color:var(--mute)}
 </style>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#course"><img src="assets/favicon-32.png" alt="" width="28" height="28">SQL for Marketing Analytics</a>
+  <a class="brand" href="#course">SQL for Marketing Analytics</a>
   <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#sandbox">Sandbox</a></nav>
   <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 22 solved</span></div>
 </div></header>
@@ -69,56 +83,64 @@ button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,textarea:f
 
 <section id="v-course">
   <div class="hero">
-    <img class="px star" src="assets/star.webp" alt="">
     <img class="px cat" src="assets/cat.webp" alt="">
     <h1>SQL for Marketing Analytics</h1>
-    <span class="by ld">by LadyDebug_</span>
-    <p>Helping you learn and refresh SQL skills for marketing analytics purposes. Seven short lessons and 22 graded exercises on a sample pet-sitting marketplace: users, bookings, emails, a win-back experiment and paid spend. Every exercise runs real SQL in your browser and checks your answer.</p>
+    <span class="by"><span class="ld tag">by LadyDebug_</span></span>
+    <p>Helping you <span class="hl">learn and refresh</span> SQL skills for marketing analytics purposes. Seven short lessons and 22 graded exercises on a sample pet-sitting marketplace: users, bookings, emails, a win-back experiment and paid spend. Every exercise runs real SQL in your browser and checks your answer.</p>
     <p class="status" id="status">Loading the SQL engine…</p>
   </div>
   <div id="modules"></div>
 </section>
 
 <style>
-.mod{border-top:1.5px dashed var(--ink);padding:34px 0 10px}
-.mod h2{font-size:clamp(24px,3.4vw,32px)}
-.mod .why{color:var(--mute);margin:8px 0 16px;max-width:66ch}
-.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
-.lesson ul{margin:0;padding-inline-start:20px}.lesson li{margin-bottom:8px}
-pre.code{margin:0;background:var(--soft);border:1.5px solid var(--line);padding:14px 16px;border-radius:6px;font-size:13.5px;line-height:1.5;position:relative}
-.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:13px;background:var(--bg)}
+.mod{border-top:1px solid var(--line);padding:56px 0 16px}
+.mod h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;display:flex;align-items:center;gap:14px}
+.mod h2 .ico{width:1.3em;height:1.25em;object-fit:contain;image-rendering:pixelated;flex:none}
+.mod .why{color:var(--mute);margin:10px 0 24px;max-width:62ch;font-size:19px;line-height:1.5}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.lesson ul{margin:0;padding-inline-start:20px}.lesson li{margin-bottom:10px}
+.lesson li::marker{color:var(--mute)}
+pre.code{margin:0;background:var(--surface);padding:16px 18px;border-radius:12px;font-size:13.5px;line-height:1.6;position:relative}
+.cp{position:absolute;top:6px;right:6px;min-height:28px;padding:0 8px;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:var(--mute)}
+.cp{background:var(--surface)}.cp:hover{color:var(--ink);background:var(--surface)}
+@media(hover:hover){.cp{opacity:0;transition:opacity .15s}pre:hover .cp,.cp:focus-visible{opacity:1}}
 @media(max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}}
-.ex{border:1.5px solid var(--line);border-radius:14px;margin:18px 0;padding:18px;background:var(--soft)}
-.ex.done{border-color:var(--ink)}
-.ex header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.ex h3{font-size:19px}.lvl{font-size:12.5px;font-weight:600;background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--ink)}
-.tick{margin-inline-start:auto;font-size:13px;font-weight:700;background:var(--pink);color:#17151c;padding:2px 10px;border-radius:999px;display:none}
-.ex.done .tick{display:inline-block}
-.ex .q{margin:8px 0 12px}
-textarea{width:100%;min-height:150px;font-size:16px;line-height:1.45;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;tab-size:2}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.msg{margin-top:12px;font-size:15px}.msg.ok{color:var(--ok);font-weight:600}.msg.bad{color:var(--bad)}
-.hint{margin-top:10px;padding:10px 12px;background:var(--yel);color:#17151c;border-radius:10px;display:none}
-.out{margin-top:12px}
+.ex{padding:32px 0 8px;margin-top:32px;border-top:1px solid var(--line)}
+.lesson + .ex{margin-top:40px}
+.ex header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ex h3{font-size:20px}
+.lvl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tick{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--ok);display:none}
+.tick::before{content:"✓ "}
+.ex.done .tick{display:inline}
+.ex .q{margin:8px 0 16px;max-width:68ch}
+textarea{width:100%;min-height:150px;font-size:15px;line-height:1.55;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);resize:vertical;tab-size:2;transition:border-color .15s,box-shadow .15s}
+textarea:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;align-items:center}
+.row .pri{margin-inline-end:8px}
+.msg{margin-top:14px;font-size:15px}.msg:empty{display:none}.msg.ok{color:var(--ok);font-weight:600}.msg.bad{color:var(--bad)}
+.hint{margin-top:14px;padding:2px 0 2px 14px;border-left:2px solid var(--accent);color:var(--ink);display:none}
+.out{margin-top:16px}.out:empty{display:none}
 table{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
-th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{background:var(--panel);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.meta{font-size:13px;color:var(--mute);margin-top:6px}
-.sol{display:none;margin-top:10px}
+th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.02em}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+th:last-child,td:last-child{padding-right:0}
+.meta{font-size:13px;color:var(--mute);margin-top:8px}
+.sol{display:none;margin-top:16px}
 </style>
 
 <section id="v-booklet" hidden>
 <style>
-.bk{padding:34px 0 40px}
-.bk h1{font-size:clamp(32px,5vw,44px)}.bk>p{color:var(--mute);max-width:62ch}
-.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 8px;font-size:15px}.toc a{color:var(--ink)}
-.card{border-top:1.5px dashed var(--ink);padding:26px 0 8px}
-.card h2{font-size:24px;margin-bottom:12px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bk{padding:clamp(48px,8vw,96px) 0 48px}
+.bk h1{font-size:clamp(32px,5vw,44px)}.bk>p{color:var(--mute);max-width:60ch;font-size:19px;margin:16px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 20px;margin:24px 0 8px;font-size:15px}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+.card{border-top:1px solid var(--line);padding:40px 0 12px;margin-top:40px}
+.card h2{font-size:24px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.order{display:flex;flex-wrap:wrap;gap:6px;counter-reset:s;padding:0;list-style:none}
-.order li{background:var(--panel);padding:8px 14px;border-radius:999px;font-weight:600;counter-increment:s}
-.order li::before{content:counter(s) "  ";color:var(--mute);font-weight:400}
+.order{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 24px;counter-reset:s;padding:0;margin:0 0 20px;list-style:none}
+.order li{padding:8px 0;border-bottom:1px solid var(--line);font-weight:600;counter-increment:s}
+.order li::before{content:counter(s);display:inline-block;width:1.6em;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
 .bk table{width:100%;min-width:0}.bk td{white-space:normal}.bk td:first-child{white-space:nowrap}
 .pat h3{font-size:17px;margin:18px 0 6px}.pat p{margin:0 0 8px;color:var(--mute)}
 .check li{margin-bottom:8px}
@@ -215,17 +237,20 @@ WHERE NOT EXISTS (
 
 <section id="v-sandbox" hidden>
 <style>
-.sb{padding:34px 0 40px}.sb h1{font-size:clamp(32px,5vw,44px)}.sb>p{color:var(--mute)}
-.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:18px 0}
-.tbl{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
-.tbl h3{font-size:16px;font-family:"JetBrains Mono",monospace}.tbl p{margin:4px 0 8px;color:var(--mute)}
+.sb{padding:clamp(48px,8vw,96px) 0 48px}.sb h1{font-size:clamp(32px,5vw,44px)}.sb>p{color:var(--mute);font-size:19px;margin:16px 0 0}
+.sb .ex{border-top:0;margin-top:16px;padding-top:16px}
+.sb h2{font-size:24px;margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:32px 32px;margin:24px 0}
+.tbl{font-size:14px}
+.tbl h3{font-size:15px;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600}.tbl p{margin:4px 0 10px;color:var(--mute)}
+.tbl code{background:none;padding:0}
 .tbl div{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:3px 0}
 .tbl span:last-child{color:var(--mute);text-align:right}
 </style>
 <div class="sb">
   <h1>Sandbox</h1>
   <p>Free practice on the same data. Ctrl/⌘ + Enter runs the query.</p>
-  <div class="ex" style="border-color:var(--ink)">
+  <div class="ex">
     <textarea id="sbq" spellcheck="false" aria-label="SQL query">SELECT acquisition_channel, COUNT(*) AS users
 FROM users
 GROUP BY 1
@@ -233,15 +258,15 @@ ORDER BY users DESC;</textarea>
     <div class="row"><button class="pri" id="sbrun">Run</button></div>
     <div class="msg" id="sbmsg"></div><div class="out scroll" id="sbout"></div>
   </div>
-  <h2 style="font-size:24px;margin-top:28px">Tables</h2>
+  <h2>Tables</h2>
   <div class="schema" id="schema"></div>
 </div>
 </section>
 
 </main>
-<footer class="wrap meta" style="padding-block:32px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center">
-  <span>Made by <a href="https://ladydebug.cc" style="color:var(--ink)"><span class="ld">LadyDebug_</span></a></span>
-  <span>Open source on <a href="https://github.com/kalinageorge/sql-for-marketing-analytics" style="color:var(--ink)">GitHub</a></span>
+<footer class="wrap meta foot">
+  <span>Made by <a href="https://ladydebug.cc" ><span class="ld tag">LadyDebug_</span></a></span>
+  <span>Open source on <a href="https://github.com/kalinageorge/sql-for-marketing-analytics">GitHub</a></span>
   <span>The dataset is made up for practice.</span>
 </footer>
 
@@ -270,6 +295,9 @@ const PATTERNS = [
   ['Experiment readout', 'Intent-to-treat conversion per variant in a fixed window.', "SELECT a.variant,\n       COUNT(DISTINCT a.user_id) AS n,\n       COUNT(DISTINCT o.user_id) AS converted,\n       100.0 * COUNT(DISTINCT o.user_id) / COUNT(DISTINCT a.user_id) AS rate\nFROM assignments a\nLEFT JOIN outcomes o ON o.user_id = a.user_id\n AND o.event_date >= a.assigned_date\n AND o.event_date <  DATEADD('day', 60, a.assigned_date)\nGROUP BY a.variant;"]
 ];
 
+// LadyDebug_ pixel icons, one per lesson
+const ICONS = { m1: 'magnifier', m2: 'dashboard', m3: 'grapes', m4: 'robot', m5: 'tv', m6: 'flower', m7: 'star' };
+
 const NOTES = {
   ex8: 'Why LEFT JOIN from users: an INNER join would drop non-bookers and inflate revenue per user.',
   ex12: 'ROW_NUMBER vs MIN(): MIN(booking_date) gives the date but not the booking_id or service on that row.',
@@ -283,7 +311,7 @@ function table(res, limit){
   if (!res) return '<p class="meta">Query ran. No rows returned.</p>';
   const num = res.values.length ? res.values[0].map((v,i) => res.values.every(r => r[i] == null || typeof r[i] === 'number')) : [];
   const rows = res.values.slice(0, limit).map(r => '<tr>' + r.map((v,i) => '<td' + (num[i] ? ' class="n"' : '') + '>' + (v == null ? '<span class="meta">NULL</span>' : esc(typeof v === 'number' ? Math.round(v*10000)/10000 : v)) + '</td>').join('') + '</tr>').join('');
-  return '<table><thead><tr>' + res.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+  return '<table><thead><tr>' + res.columns.map((c,i) => '<th' + (num[i] ? ' class="n"' : '') + '>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
     '<p class="meta">' + res.values.length + ' row' + (res.values.length === 1 ? '' : 's') + (res.values.length > limit ? ', showing first ' + limit : '') + '</p>';
 }
 function run(sql){ const r = db.exec(sql); return r.length ? r[r.length - 1] : null; }
@@ -297,7 +325,7 @@ function norm(res, ordered){
 function renderCourse(){
   $('#modules').innerHTML = C.MODULES.map(m => {
     const exs = C.EX.filter(e => e.m === m.id);
-    return '<article class="mod" id="' + m.id + '"><h2>' + esc(m.title) + '</h2><p class="why">' + esc(m.why) + '</p>' +
+    return '<article class="mod" id="' + m.id + '"><h2>' + (ICONS[m.id] ? '<img class="ico" src="assets/' + ICONS[m.id] + '.webp" alt="" loading="lazy">' : '') + '<span>' + esc(m.title) + '</span></h2><p class="why">' + esc(m.why) + '</p>' +
       '<div class="lesson"><ul>' + m.points.map(p => '<li>' + p + '</li>').join('') + '</ul>' + code(m.code) + '</div>' +
       exs.map(e => '<div class="ex' + (solved.has(e.id) ? ' done' : '') + '" data-id="' + e.id + '"><header><h3>' + esc(e.title) + '</h3>' +
         '<span class="lvl">' + ['', 'Warm-up', 'Core', 'Interview level'][e.level] + '</span><span class="tick">Solved</span></header>' +
