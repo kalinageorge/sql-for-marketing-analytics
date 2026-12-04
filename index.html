@@ -51,9 +51,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 @media (prefers-reduced-transparency:reduce){.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
-.home{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);transition:transform .15s ease}
+.home{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:14.5px;padding:5px 18px 5px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);transition:transform .15s ease}
 .home:hover{transform:translateY(-1px)}
-.home .ld{font-size:16px}
+.home img{width:24px;height:24px;display:block}
 .brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
 @media(max-width:600px){.top{position:static}.brand{display:none}.home{margin-inline-end:auto}}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
@@ -75,7 +75,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .status{max-width:none !important;font-size:14px !important;margin-top:16px !important;color:var(--mute)}
 </style>
 <header class="top"><div class="wrap">
-  <a class="home" href="https://ladydebug.cc/" aria-label="Home: ladydebug.cc"><span aria-hidden="true">←</span><span class="ld">LadyDebug_</span></a>
+  <a class="home" href="https://ladydebug.cc/" title="ladydebug.cc"><img src="assets/favicon-192.png" alt="" width="24" height="24">Home</a>
   <a class="brand" href="#course">SQL Learn &amp; Refresh</a>
   <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#sandbox">Sandbox</a></nav>
   <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 22 solved</span></div>
@@ -404,7 +404,13 @@ renderCourse(); renderStatic(); progress(); route();
 // booklet table-of-contents jumps within the view
 document.querySelectorAll('.toc a').forEach((a, i) => a.addEventListener('click', ev => { ev.preventDefault(); document.querySelectorAll('.bk .card')[i].scrollIntoView({ behavior: 'smooth' }); }));
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // When a new version takes over a page an older one served, reload once so the new design shows.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 if (typeof initSqlJs !== 'function') { $('#status').textContent = 'The SQL engine didn’t load. Lessons, hints and solutions still work.'; }
 else initSqlJs().then(SQL => {
   db = C.buildDB(SQL);

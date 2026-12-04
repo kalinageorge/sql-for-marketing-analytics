@@ -1,5 +1,6 @@
-// Offline support: cache the app shell on install, serve cache-first, refresh in the background.
-const CACHE = 'sql-mkt-v5';
+// Offline support. Pages and scripts are network-first, so a new version shows on the next visit;
+// the cache is only the fallback when offline. Images and fonts are cache-first.
+const CACHE = 'sql-mkt-v6';
 const SHELL = ['./', 'index.html', 'course.js', 'vendor/sql-asm.js', 'manifest.webmanifest',
   'assets/zen-dots-latin.woff2', 'assets/cat.webp',
   'assets/favicon-32.png', 'assets/favicon-192.png', 'assets/apple-touch-icon.png'];
@@ -7,10 +8,14 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c =>
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+const save = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then(hit => {
-    const net = fetch(e.request).then(res => { if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone())); return res; }).catch(() => hit);
-    return hit || net;
-  }));
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const fresh = req.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+  if (fresh) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => save(req, res)).catch(() => caches.match(req).then(hit => hit || caches.match('./'))));
+  } else {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => save(req, res))));
+  }
 });
