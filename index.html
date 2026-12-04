@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL Learn &amp; Refresh: SQL for Marketing Analytics | LadyDebug_</title>
 <meta name="description" content="Helping you learn and refresh SQL skills for marketing analytics purposes. Lessons, a cheat-sheet booklet and 22 graded exercises that run real SQL in your browser.">
-<meta name="theme-color" content="#fdf6fd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17151c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fdf6fd">
 <link rel="canonical" href="https://ladydebug.cc/learn-sql/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -16,35 +15,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Matches ladydebug.cc/sql-course: LadyDebug_ blush ground and ink, one pink accent, pink pill for the main action,
-   hairlines instead of boxes, system type for reading, Zen Dots for page titles. Code in JetBrains Mono (falls back offline). */
+/* Matches ladydebug.cc: blush ground, ink text, pink pill for the main action, outline pills for the rest,
+   lavender for the current page, hairlines instead of boxes, Zen Dots for page titles. Code in JetBrains Mono (falls back offline). */
 @font-face{font-family:'Zen Dots';font-style:normal;font-weight:400;font-display:swap;src:url('assets/zen-dots-latin.woff2') format('woff2')}
-:root{color-scheme:light dark;
-  --bg:light-dark(#fdf6fd,#17151c);--ink:light-dark(#17151c,#fdf6fd);--mute:light-dark(#5f5a66,#b3adbd);
-  --surface:light-dark(#f4f1f6,#221f29);--field:light-dark(#ffffff,#1c1922);--line:light-dark(rgba(23,21,28,.12),rgba(253,246,253,.12));
-  --accent:light-dark(#b02679,#ff9bea);--accent-soft:light-dark(rgba(176,38,121,.08),rgba(255,155,234,.12));
-  --ok:light-dark(#1d7a46,#6fd39b);--ld-pink:#ffa9f9;--ld-yellow:#fff7ad;--ld-blue:#cfe8ff;--bad:light-dark(#b3261e,#ff8a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* light only, like ladydebug.cc */
+:root{color-scheme:light;
+  --bg:#fdf6fd;--ink:#17151c;--mute:#5d5866;
+  --surface:#f4f0f8;--field:#ffffff;--line:rgba(23,21,28,.14);--lav:#e5dfff;
+  --ok:#0b6b3a;--pink:#ffa9f9;--yellow:#fff7ad;--bad:#a3271a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1{font-family:'Zen Dots',-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-weight:400;letter-spacing:-.01em}
 h2,h3{font-weight:600;letter-spacing:-.015em}
 h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
 p,li{text-wrap:pretty}
-a{color:var(--accent)}
+a{color:var(--ink)}
 code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 code{font-size:.86em;background:var(--surface);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
-button{font:inherit;font-size:15px;font-weight:500;min-height:40px;padding:0 14px;border:0;background:transparent;color:var(--accent);border-radius:8px;cursor:pointer;transition:background-color .15s,transform .1s ease-out}
-button:hover{background:var(--accent-soft)}
+button{font:inherit;font-size:14.5px;min-height:40px;padding:0 18px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer;transition:transform .15s ease,background-color .15s}
+button:hover{transform:translateY(-1px)}
 button:active{transform:scale(.97)}
-button.pri{background:var(--ld-pink);color:#17151c;border:1.5px solid light-dark(#17151c,var(--ld-pink));border-radius:999px;padding:0 22px;font-weight:700}button.pri:hover{background:var(--ld-pink);transform:translateY(-1px)}button.pri:active{transform:scale(.97)}
-button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--pink);font-weight:700;padding:0 22px}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .foot{padding-block:40px 48px;margin-top:48px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.foot a{color:var(--ink)}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,20px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,20px)}
 .ld{font-family:"Times New Roman",Times,serif;font-style:italic}
-.tag{background:var(--ld-yellow);color:#17151c;padding:1px 10px 3px}
-.hl{background:var(--ld-blue);color:#17151c;padding:0 4px;border-radius:2px}
+.tag{background:var(--yellow);color:#17151c;padding:1px 10px 3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,32 +51,31 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 @media (prefers-reduced-transparency:reduce){.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
-.home{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:15px}
-.home .tag{font-size:17px}
-.home .arrow{color:var(--mute);transition:transform .15s ease-out}.home:hover .arrow{transform:translateX(-3px)}
+.home{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);transition:transform .15s ease}
+.home:hover{transform:translateY(-1px)}
+.home .ld{font-size:16px}
 .brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
-@media(max-width:600px){.top{position:static}}
-.nav{display:flex;gap:20px;flex-wrap:wrap}
-.nav a{color:var(--mute);text-decoration:none;font-size:15px;padding-block:6px}
-.nav a:hover{color:var(--ink)}
-.nav a[aria-current=page]{color:var(--ink);font-weight:600}
+@media(max-width:600px){.top{position:static}.brand{display:none}.home{margin-inline-end:auto}}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);transition:transform .15s ease}
+.nav a:hover{transform:translateY(-1px)}
+.nav a[aria-current=page]{background:var(--lav)}
 .meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.meter i{display:block;width:56px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
-.meter i span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter i{display:block;width:72px;height:10px;background:var(--bg);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.meter i span{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
 .hero{padding:clamp(48px,8vw,96px) 0 32px;position:relative}
 .hero h1{font-size:clamp(32px,5.2vw,52px);max-width:15ch}
 .eyebrow{font-size:13px !important;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px !important}
 .hero .by{display:inline-block;font-size:clamp(20px,2.4vw,26px);margin-top:16px}
 .hero::before{content:"";position:absolute;z-index:-1;width:min(560px,90vw);aspect-ratio:1;left:-12%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,169,249,.38) 0%,rgba(255,169,249,.16) 42%,rgba(255,169,249,0) 70%);filter:blur(10px);pointer-events:none}
-@media (prefers-color-scheme:dark){.hero::before{opacity:.45}}
-.hero p{max-width:60ch;color:var(--mute);margin:20px 0 0;font-size:19px;line-height:1.55}
+.hero p{max-width:72ch;color:var(--mute);margin:20px 0 0;font-size:19px;line-height:1.55}
 .hero .px{position:absolute;image-rendering:pixelated;pointer-events:none}
 .byrow{display:flex;align-items:flex-end;gap:14px;margin-top:16px}.byrow .by{margin-top:0}
 .hero .cat{width:56px;height:auto;image-rendering:pixelated}
 .status{max-width:none !important;font-size:14px !important;margin-top:16px !important;color:var(--mute)}
 </style>
 <header class="top"><div class="wrap">
-  <a class="home" href="https://ladydebug.cc/" aria-label="Home: ladydebug.cc"><span class="arrow" aria-hidden="true">←</span><span class="ld tag">LadyDebug_</span></a>
+  <a class="home" href="https://ladydebug.cc/" aria-label="Home: ladydebug.cc"><span aria-hidden="true">←</span><span class="ld">LadyDebug_</span></a>
   <a class="brand" href="#course">SQL Learn &amp; Refresh</a>
   <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#sandbox">Sandbox</a></nav>
   <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 22 solved</span></div>
@@ -92,7 +88,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
     <p class="eyebrow">Free interactive course</p>
     <h1>SQL Learn &amp; Refresh</h1>
     <div class="byrow"><span class="by ld tag">for marketing analytics</span><img class="cat" src="assets/cat.webp" alt="" width="258" height="184"></div>
-    <p>Helping you <span class="hl">learn and refresh</span> SQL skills for marketing analytics purposes. Seven short lessons and 22 graded exercises on a sample pet-sitting marketplace: users, bookings, emails, a win-back experiment and paid spend. Every exercise runs real SQL in your browser and checks your answer.</p>
+    <p>Helping you learn and refresh SQL skills for marketing analytics purposes. Seven short lessons and 22 graded exercises on a sample pet-sitting marketplace: users, bookings, emails, a win-back experiment and paid spend. Every exercise runs real SQL in your browser and checks your answer.</p>
     <p class="status" id="status">Loading the SQL engine…</p>
   </div>
   <div id="modules"></div>
@@ -101,15 +97,13 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 <style>
 .mod{border-top:1px solid var(--line);padding:56px 0 16px}
 .mod h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;display:flex;align-items:center;gap:14px}
-.mod h2 .num{color:var(--accent)}
-.mod h2 .ico{width:1.3em;height:1.25em;object-fit:contain;image-rendering:pixelated;flex:none}
-.mod .why{color:var(--mute);margin:10px 0 24px;max-width:62ch;font-size:19px;line-height:1.5}
-.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.lesson ul{margin:0;padding-inline-start:20px}.lesson li{margin-bottom:10px}
+.mod .why{color:var(--mute);margin:10px 0 24px;max-width:80ch;font-size:19px;line-height:1.5}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.lesson ul{margin:0;padding-inline-start:20px;columns:2 420px;column-gap:48px}.lesson li{break-inside:avoid}.lesson li{margin-bottom:10px}
 .lesson li::marker{color:var(--mute)}
-pre.code{margin:0;background:var(--surface);padding:16px 18px;border-radius:12px;font-size:13.5px;line-height:1.6;position:relative}
+pre.code{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);padding:16px 18px;border-radius:12px;font-size:13.5px;line-height:1.6;position:relative}
 .cp{position:absolute;top:6px;right:6px;min-height:28px;padding:0 8px;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:var(--mute)}
-.cp{background:var(--surface)}.cp:hover{color:var(--ink);background:var(--surface)}
+.cp{min-height:28px;padding:0 10px;font-size:12px;color:var(--ink);border-width:1px}
 @media(hover:hover){.cp{opacity:0;transition:opacity .15s}pre:hover .cp,.cp:focus-visible{opacity:1}}
 @media(max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}}
 .ex{padding:32px 0 8px;margin-top:32px;border-top:1px solid var(--line)}
@@ -120,13 +114,12 @@ pre.code{margin:0;background:var(--surface);padding:16px 18px;border-radius:12px
 .tick{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--ok);display:none}
 .tick::before{content:"✓ "}
 .ex.done .tick{display:inline}
-.ex .q{margin:8px 0 16px;max-width:68ch}
+.ex .q{margin:8px 0 16px;max-width:90ch}
 textarea{width:100%;min-height:150px;font-size:15px;line-height:1.55;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);resize:vertical;tab-size:2;transition:border-color .15s,box-shadow .15s}
-textarea:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;align-items:center}
-.row .pri{margin-inline-end:8px}
+textarea:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,169,249,.55)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .msg{margin-top:14px;font-size:15px}.msg:empty{display:none}.msg.ok{color:var(--ok);font-weight:600}.msg.bad{color:var(--bad)}
-.hint{margin-top:14px;padding:2px 0 2px 14px;border-left:2px solid var(--accent);color:var(--ink);display:none}
+.hint{margin-top:14px;padding:2px 0 2px 14px;border-left:3px solid var(--pink);color:var(--ink);display:none}
 .out{margin-top:16px}.out:empty{display:none}
 table{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
 th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -139,7 +132,7 @@ th:last-child,td:last-child{padding-right:0}
 <section id="v-booklet" hidden>
 <style>
 .bk{padding:clamp(48px,8vw,96px) 0 48px}
-.bk h1{font-size:clamp(32px,5vw,44px)}.bk>p{color:var(--mute);max-width:60ch;font-size:19px;margin:16px 0 0}
+.bk h1{font-size:clamp(32px,5vw,44px)}.bk>p{color:var(--mute);max-width:72ch;font-size:19px;margin:16px 0 0}
 .toc{display:flex;flex-wrap:wrap;gap:6px 20px;margin:24px 0 8px;font-size:15px}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
 .card{border-top:1px solid var(--line);padding:40px 0 12px;margin-top:40px}
 .card h2{font-size:24px;margin-bottom:16px}
@@ -147,7 +140,7 @@ th:last-child,td:last-child{padding-right:0}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .order{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 24px;counter-reset:s;padding:0;margin:0 0 20px;list-style:none}
 .order li{padding:8px 0;border-bottom:1px solid var(--line);font-weight:600;counter-increment:s}
-.order li::before{content:counter(s);display:inline-block;width:1.6em;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.order li::before{content:counter(s);display:inline-block;width:1.6em;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
 .bk table{width:100%;min-width:0}.bk td{white-space:normal}.bk td:first-child{white-space:nowrap}
 .pat h3{font-size:17px;margin:18px 0 6px}.pat p{margin:0 0 8px;color:var(--mute)}
 .check li{margin-bottom:8px}
@@ -272,7 +265,7 @@ ORDER BY users DESC;</textarea>
 
 </main>
 <footer class="wrap meta foot">
-  <span>Made by <a href="https://ladydebug.cc" ><span class="ld tag">LadyDebug_</span></a></span>
+  <span>Made by <a href="https://ladydebug.cc"><span class="ld">LadyDebug_</span></a></span>
   <span>Open source on <a href="https://github.com/kalinageorge/sql-for-marketing-analytics">GitHub</a></span>
   <span>The dataset is made up for practice.</span>
 </footer>
@@ -302,9 +295,6 @@ const PATTERNS = [
   ['Experiment readout', 'Intent-to-treat conversion per variant in a fixed window.', "SELECT a.variant,\n       COUNT(DISTINCT a.user_id) AS n,\n       COUNT(DISTINCT o.user_id) AS converted,\n       100.0 * COUNT(DISTINCT o.user_id) / COUNT(DISTINCT a.user_id) AS rate\nFROM assignments a\nLEFT JOIN outcomes o ON o.user_id = a.user_id\n AND o.event_date >= a.assigned_date\n AND o.event_date <  DATEADD('day', 60, a.assigned_date)\nGROUP BY a.variant;"]
 ];
 
-// LadyDebug_ pixel icons, one per lesson
-const ICONS = { m1: 'magnifier', m2: 'dashboard', m3: 'grapes', m4: 'robot', m5: 'tv', m6: 'flower', m7: 'star' };
-
 const NOTES = {
   ex8: 'Why LEFT JOIN from users: an INNER join would drop non-bookers and inflate revenue per user.',
   ex12: 'ROW_NUMBER vs MIN(): MIN(booking_date) gives the date but not the booking_id or service on that row.',
@@ -332,7 +322,7 @@ function norm(res, ordered){
 function renderCourse(){
   $('#modules').innerHTML = C.MODULES.map(m => {
     const exs = C.EX.filter(e => e.m === m.id);
-    return '<article class="mod" id="' + m.id + '"><h2>' + (ICONS[m.id] ? '<img class="ico" src="assets/' + ICONS[m.id] + '.webp" alt="" loading="lazy">' : '') + '<span><span class="num">' + (C.MODULES.indexOf(m) + 1) + '.</span> ' + esc(m.title) + '</span></h2><p class="why">' + esc(m.why) + '</p>' +
+    return '<article class="mod" id="' + m.id + '"><h2>' + '<span><span class="num">' + (C.MODULES.indexOf(m) + 1) + '.</span> ' + esc(m.title) + '</span></h2><p class="why">' + esc(m.why) + '</p>' +
       '<div class="lesson"><ul>' + m.points.map(p => '<li>' + p + '</li>').join('') + '</ul>' + code(m.code) + '</div>' +
       exs.map(e => '<div class="ex' + (solved.has(e.id) ? ' done' : '') + '" data-id="' + e.id + '"><header><h3>' + esc(e.title) + '</h3>' +
         '<span class="lvl">' + ['', 'Warm-up', 'Core', 'Interview level'][e.level] + '</span><span class="tick">Solved</span></header>' +
