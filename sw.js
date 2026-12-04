@@ -1,5 +1,5 @@
 // Offline support: cache the app shell on install, serve cache-first, refresh in the background.
-const CACHE = 'sql-mkt-v3';
+const CACHE = 'sql-mkt-v4';
 const SHELL = ['./', 'index.html', 'course.js', 'vendor/sql-asm.js', 'manifest.webmanifest',
   'assets/zen-dots-latin.woff2', 'assets/cat.webp',
   'assets/magnifier.webp', 'assets/dashboard.webp', 'assets/grapes.webp', 'assets/robot.webp', 'assets/tv.webp', 'assets/flower.webp', 'assets/star.webp',
