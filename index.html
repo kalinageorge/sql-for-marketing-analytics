@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL for Marketing Analytics</title>
+<meta name="description" content="Helping you learn and refresh SQL skills for marketing analytics purposes. Lessons, a cheat-sheet booklet and 22 graded exercises that run real SQL in your browser.">
+<meta name="theme-color" content="#ffa9f9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/zen-dots-latin.woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Brand: LadyDebug_ — pastel pink ground, ink #17151c, pink #ffa9f9, butter yellow #fff7ad, lavender #e5dfff,
+   Zen Dots for headings, pill buttons, pixel-art accents. Code in JetBrains Mono (falls back offline). */
+@font-face{font-family:'Zen Dots';font-style:normal;font-weight:400;font-display:swap;src:url('assets/zen-dots-latin.woff2') format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fdf6fd,#17151c);--ink:light-dark(#17151c,#fdf6fd);--mute:light-dark(#5d5866,#b3adbd);--panel:light-dark(#e5dfff,#2c2640);--soft:light-dark(#ffffff,#211e29);--line:light-dark(#d9cfe0,#3b3549);--pink:#ffa9f9;--yel:#fff7ad;--ok:light-dark(#0b6b3a,#6fd39b);--bad:light-dark(#a3271a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Zen Dots',"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.01em}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.88em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--soft);color:var(--ink);border-radius:999px;cursor:pointer}
+button:hover{background:var(--panel)}
+button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.ld{font-family:"Times New Roman",Times,serif;font-style:italic;background:var(--yel);color:#17151c;padding:0 .3em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto;font-weight:700;color:var(--ink);text-decoration:none}
+.brand img{width:28px;height:28px}
+@media(max-width:600px){.top{position:static}}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:var(--ink);text-decoration:none;padding:9px 16px;border:1.5px solid var(--ink);border-radius:999px;font-size:15px}
+.nav a[aria-current=page]{background:var(--panel)}
+.meter{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.meter i{display:block;width:120px;height:12px;background:var(--soft);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.meter i span{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+.hero{padding:clamp(36px,6vw,72px) 0 22px;position:relative}
+.hero h1{font-size:clamp(30px,5.4vw,52px);max-width:15ch}
+.hero .by{display:inline-block;font-size:clamp(20px,2.6vw,28px);margin-top:14px}
+.hero p{max-width:62ch;color:var(--mute);margin:16px 0 0}
+.hero .px{position:absolute;image-rendering:pixelated;pointer-events:none}
+.hero .star{width:44px;right:22%;top:28px;animation:bob 3.4s ease-in-out infinite}
+.hero .cat{width:76px;right:2%;top:96px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(8deg)}}
+@media(max-width:700px){.hero .star{right:4%;top:4px;width:30px}.hero .cat{display:none}}
+.status{font-size:14px;margin-top:12px;color:var(--mute)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#course"><img src="assets/favicon-32.png" alt="" width="28" height="28">SQL for Marketing Analytics</a>
+  <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#sandbox">Sandbox</a></nav>
+  <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 22 solved</span></div>
+</div></header>
+
+<main class="wrap">
+
+<section id="v-course">
+  <div class="hero">
+    <img class="px star" src="assets/star.webp" alt="">
+    <img class="px cat" src="assets/cat.webp" alt="">
+    <h1>SQL for Marketing Analytics</h1>
+    <span class="by ld">by LadyDebug_</span>
+    <p>Helping you learn and refresh SQL skills for marketing analytics purposes. Seven short lessons and 22 graded exercises on a sample pet-sitting marketplace: users, bookings, emails, a win-back experiment and paid spend. Every exercise runs real SQL in your browser and checks your answer.</p>
+    <p class="status" id="status">Loading the SQL engine…</p>
+  </div>
+  <div id="modules"></div>
+</section>
+
+<style>
+.mod{border-top:1.5px dashed var(--ink);padding:34px 0 10px}
+.mod h2{font-size:clamp(24px,3.4vw,32px)}
+.mod .why{color:var(--mute);margin:8px 0 16px;max-width:66ch}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.lesson ul{margin:0;padding-inline-start:20px}.lesson li{margin-bottom:8px}
+pre.code{margin:0;background:var(--soft);border:1.5px solid var(--line);padding:14px 16px;border-radius:6px;font-size:13.5px;line-height:1.5;position:relative}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:13px;background:var(--bg)}
+@media(max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}}
+.ex{border:1.5px solid var(--line);border-radius:14px;margin:18px 0;padding:18px;background:var(--soft)}
+.ex.done{border-color:var(--ink)}
+.ex header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ex h3{font-size:19px}.lvl{font-size:12.5px;font-weight:600;background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--ink)}
+.tick{margin-inline-start:auto;font-size:13px;font-weight:700;background:var(--pink);color:#17151c;padding:2px 10px;border-radius:999px;display:none}
+.ex.done .tick{display:inline-block}
+.ex .q{margin:8px 0 12px}
+textarea{width:100%;min-height:150px;font-size:16px;line-height:1.45;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;tab-size:2}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{margin-top:12px;font-size:15px}.msg.ok{color:var(--ok);font-weight:600}.msg.bad{color:var(--bad)}
+.hint{margin-top:10px;padding:10px 12px;background:var(--yel);color:#17151c;border-radius:10px;display:none}
+.out{margin-top:12px}
+table{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--panel);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--mute);margin-top:6px}
+.sol{display:none;margin-top:10px}
+</style>
+
+<section id="v-booklet" hidden>
+<style>
+.bk{padding:34px 0 40px}
+.bk h1{font-size:clamp(32px,5vw,44px)}.bk>p{color:var(--mute);max-width:62ch}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 8px;font-size:15px}.toc a{color:var(--ink)}
+.card{border-top:1.5px dashed var(--ink);padding:26px 0 8px}
+.card h2{font-size:24px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.order{display:flex;flex-wrap:wrap;gap:6px;counter-reset:s;padding:0;list-style:none}
+.order li{background:var(--panel);padding:8px 14px;border-radius:999px;font-weight:600;counter-increment:s}
+.order li::before{content:counter(s) "  ";color:var(--mute);font-weight:400}
+.bk table{width:100%;min-width:0}.bk td{white-space:normal}.bk td:first-child{white-space:nowrap}
+.pat h3{font-size:17px;margin:18px 0 6px}.pat p{margin:0 0 8px;color:var(--mute)}
+.check li{margin-bottom:8px}
+</style>
+<div class="bk">
+  <h1>The booklet</h1>
+  <p>Everything to have in your head before a SQL interview or live test. Read it the night before, then again an hour before.</p>
+  <div class="toc"><a href="#booklet">Order of execution</a> · <a href="#booklet">NULLs</a> · <a href="#booklet">Joins</a> · <a href="#booklet">Windows</a> · <a href="#booklet">Redshift dates</a> · <a href="#booklet">12 patterns</a> · <a href="#booklet">Test-day protocol</a></div>
+
+  <div class="card"><h2>1. The order SQL actually runs in</h2>
+    <ol class="order"><li>FROM / JOIN</li><li>WHERE</li><li>GROUP BY</li><li>HAVING</li><li>SELECT (window functions here)</li><li>DISTINCT</li><li>ORDER BY</li><li>LIMIT</li></ol>
+    <ul>
+      <li>That’s why you can’t use a SELECT alias in WHERE, and can’t filter on a window function without wrapping it in a CTE.</li>
+      <li>ORDER BY runs after SELECT, so aliases work there. Redshift and Postgres also allow <code>GROUP BY 1, 2</code>.</li>
+    </ul></div>
+
+  <div class="card"><h2>2. NULL rules that catch people</h2>
+    <table><tbody>
+      <tr><td><code>x = NULL</code></td><td>Never true. Use <code>IS NULL</code>.</td></tr>
+      <tr><td><code>COUNT(*)</code> vs <code>COUNT(col)</code></td><td><code>COUNT(col)</code> skips NULLs. <code>COUNT(DISTINCT col)</code> too.</td></tr>
+      <tr><td><code>AVG(col)</code></td><td>Ignores NULLs — the denominator shrinks. Use <code>COALESCE(col, 0)</code> if missing means zero.</td></tr>
+      <tr><td><code>NOT IN (subquery)</code></td><td>Returns nothing if the subquery has a NULL. Prefer <code>NOT EXISTS</code> or a LEFT JOIN anti-join.</td></tr>
+      <tr><td><code>a / b</code></td><td>Integers truncate (7/2 = 3). Write <code>100.0 * a / NULLIF(b, 0)</code>.</td></tr>
+      <tr><td>CASE without ELSE</td><td>Returns NULL. Fine inside COUNT, a trap inside SUM of a ratio.</td></tr>
+    </tbody></table></div>
+
+  <div class="card"><h2>3. Joins</h2>
+    <div class="two">
+      <ul>
+        <li><b>INNER</b> — only matches. <b>LEFT</b> — all left rows, NULLs where no match. <b>FULL</b> — both sides.</li>
+        <li>Filter on the right table of a LEFT JOIN goes in <code>ON</code>. In <code>WHERE</code> it drops the unmatched rows.</li>
+        <li><b>Fan-out:</b> one-to-many joins multiply rows. Aggregate each side to the same grain, then join.</li>
+        <li>After every join, sanity-check: did the row count change the way you expected?</li>
+      </ul>
+      <pre class="code">-- anti-join
+SELECT u.*
+FROM users u
+LEFT JOIN bookings b
+  ON b.user_id = u.user_id
+WHERE b.user_id IS NULL;
+
+-- same with NOT EXISTS
+SELECT u.*
+FROM users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM bookings b
+  WHERE b.user_id = u.user_id);</pre>
+    </div></div>
+
+  <div class="card"><h2>4. Window functions</h2>
+    <div class="two">
+      <pre class="code">fn() OVER (
+  PARTITION BY group_cols
+  ORDER BY sort_cols
+  ROWS BETWEEN UNBOUNDED PRECEDING
+           AND CURRENT ROW
+)</pre>
+      <table><tbody>
+        <tr><td><code>ROW_NUMBER()</code></td><td>1, 2, 3 — dedupe, first event, top-N</td></tr>
+        <tr><td><code>RANK()</code></td><td>1, 1, 3 — ties share, then gap</td></tr>
+        <tr><td><code>DENSE_RANK()</code></td><td>1, 1, 2 — ties share, no gap</td></tr>
+        <tr><td><code>LAG / LEAD(col, n)</code></td><td>previous / next value — gaps, MoM change</td></tr>
+        <tr><td><code>SUM() OVER (ORDER BY …)</code></td><td>running total</td></tr>
+        <tr><td><code>AVG() OVER (… ROWS 6 PRECEDING)</code></td><td>7-day moving average</td></tr>
+        <tr><td><code>FIRST_VALUE(col)</code></td><td>first in partition (Redshift needs a frame clause)</td></tr>
+      </tbody></table>
+    </div></div>
+
+  <div class="card"><h2>5. Redshift dates</h2>
+    <table><tbody>
+      <tr><td><code>DATE_TRUNC('month', d)</code></td><td>first day of the month — also 'week' (Monday), 'quarter', 'year'</td></tr>
+      <tr><td><code>DATEDIFF('day', start, end)</code></td><td>end − start. 'month' counts calendar-month boundaries crossed</td></tr>
+      <tr><td><code>DATEADD('day', 30, d)</code></td><td>add an interval; negative to subtract</td></tr>
+      <tr><td><code>CURRENT_DATE</code>, <code>GETDATE()</code></td><td>today / now</td></tr>
+      <tr><td><code>EXTRACT(dow FROM d)</code></td><td>day of week (0 = Sunday); also month, year, hour</td></tr>
+      <tr><td><code>d::date</code>, <code>TO_CHAR(d, 'YYYY-MM')</code></td><td>cast a timestamp to a date; format as text</td></tr>
+    </tbody></table>
+    <p class="meta">In this course’s practice engine, DATE_TRUNC, DATEDIFF and DATEADD work the Redshift way. <code>::date</code>, ILIKE and EXTRACT don’t — those are Redshift/Postgres only. “Today” in the dataset is 1 July 2026.</p></div>
+
+  <div class="card pat" id="patterns"><h2>6. The 12 patterns to know cold</h2><div id="patlist"></div></div>
+
+  <div class="card"><h2>7. Test-day protocol</h2>
+    <ol class="check">
+      <li><b>Restate the question and the grain.</b> “So one row per channel per month, with CAC = spend ÷ new users?”</li>
+      <li><b>Ask about edge cases.</b> Cancelled bookings? Users with no country? Duplicates? Inclusive date range?</li>
+      <li><b>Look at the data first.</b> <code>SELECT * FROM t LIMIT 5</code> on every table you’ll touch.</li>
+      <li><b>Build in CTEs, one step at a time.</b> Run each step. Check its row count.</li>
+      <li><b>Think out loud.</b> They’re grading your reasoning as much as the result.</li>
+      <li><b>Sanity-check the answer.</b> Do percentages sum to 100? Does the total match a simple <code>COUNT(*)</code>?</li>
+      <li><b>Say what you’d do next.</b> Indexes or sort keys, a dbt model, a dashboard, or a caveat about immature cohorts.</li>
+    </ol></div>
+</div>
+</section>
+
+<section id="v-sandbox" hidden>
+<style>
+.sb{padding:34px 0 40px}.sb h1{font-size:clamp(32px,5vw,44px)}.sb>p{color:var(--mute)}
+.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:18px 0}
+.tbl{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.tbl h3{font-size:16px;font-family:"JetBrains Mono",monospace}.tbl p{margin:4px 0 8px;color:var(--mute)}
+.tbl div{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:3px 0}
+.tbl span:last-child{color:var(--mute);text-align:right}
+</style>
+<div class="sb">
+  <h1>Sandbox</h1>
+  <p>Free practice on the same data. Ctrl/⌘ + Enter runs the query.</p>
+  <div class="ex" style="border-color:var(--ink)">
+    <textarea id="sbq" spellcheck="false" aria-label="SQL query">SELECT acquisition_channel, COUNT(*) AS users
+FROM users
+GROUP BY 1
+ORDER BY users DESC;</textarea>
+    <div class="row"><button class="pri" id="sbrun">Run</button></div>
+    <div class="msg" id="sbmsg"></div><div class="out scroll" id="sbout"></div>
+  </div>
+  <h2 style="font-size:24px;margin-top:28px">Tables</h2>
+  <div class="schema" id="schema"></div>
+</div>
+</section>
+
+</main>
+<footer class="wrap meta" style="padding-block:32px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center">
+  <span>Made by <a href="https://ladydebug.cc" style="color:var(--ink)"><span class="ld">LadyDebug_</span></a></span>
+  <span>Open source on <a href="https://github.com/kalinageorge/sql-for-marketing-analytics" style="color:var(--ink)">GitHub</a></span>
+  <span>The dataset is made up for practice.</span>
+</footer>
+
+<script src="vendor/sql-asm.js"></script>
+<script src="course.js"></script>
+<script>
+{
+const C = window.COURSE, $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db = null;
+const store = {get(k,d){try{const v=localStorage.getItem('sqlprep:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlprep:'+k,JSON.stringify(v))}catch(e){}}};
+const solved = new Set(store.get('solved', []));
+
+const PATTERNS = [
+  ['Top N per group', 'Best 3 customers per country, top campaign per channel.', "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY grp ORDER BY metric DESC) AS rn\n  FROM t\n)\nSELECT * FROM r WHERE rn <= 3;"],
+  ['First / last event per user', 'First booking, last touch before conversion.', "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY event_time) AS rn\n  FROM events\n)\nSELECT * FROM r WHERE rn = 1;  -- ORDER BY … DESC for last"],
+  ['Deduplicate', 'Keep one copy of each key — the latest load.', "WITH r AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY send_id ORDER BY loaded_at DESC) AS rn\n  FROM email_sends\n)\nSELECT * FROM r WHERE rn = 1;"],
+  ['Conditional aggregation', 'Several counts or a rate in one pass.', "SELECT channel,\n       COUNT(*) AS total,\n       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,\n       100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*) AS pct\nFROM t GROUP BY channel;"],
+  ['Anti-join', 'Signed up but never booked.', "SELECT u.user_id\nFROM users u\nLEFT JOIN bookings b ON b.user_id = u.user_id\nWHERE b.user_id IS NULL;"],
+  ['Aggregate before joining', 'CAC, ROAS — anything mixing two fact tables.', "WITH a AS (SELECT month, channel, SUM(spend) AS spend FROM spend GROUP BY 1,2),\n     b AS (SELECT month, channel, COUNT(*) AS users FROM signups GROUP BY 1,2)\nSELECT a.*, b.users, a.spend / NULLIF(b.users, 0) AS cac\nFROM a JOIN b USING (month, channel);"],
+  ['Period-over-period', 'MoM, WoW, YoY change.', "WITH m AS (SELECT DATE_TRUNC('month', d) AS month, SUM(x) AS x FROM t GROUP BY 1)\nSELECT month, x,\n       100.0 * (x - LAG(x) OVER (ORDER BY month)) / NULLIF(LAG(x) OVER (ORDER BY month), 0) AS pct\nFROM m;"],
+  ['Running total / moving average', 'Cumulative revenue, 7-day smoothing.', "SELECT d, x,\n  SUM(x) OVER (ORDER BY d ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running,\n  AVG(x) OVER (ORDER BY d ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7\nFROM daily;"],
+  ['Time between events', 'Days from 1st to 2nd booking, session gaps.', "SELECT user_id, event_date,\n       DATEDIFF('day', LAG(event_date) OVER (PARTITION BY user_id ORDER BY event_date), event_date) AS gap_days\nFROM events;"],
+  ['Cohort retention', 'Share of a signup cohort active N months later.', "WITH a AS (\n  SELECT DISTINCT u.user_id, DATE_TRUNC('month', u.signup_date) AS cohort,\n         DATEDIFF('month', u.signup_date, b.booking_date) AS m\n  FROM users u JOIN bookings b ON b.user_id = u.user_id\n)\nSELECT cohort, m, COUNT(DISTINCT user_id) AS active\nFROM a GROUP BY 1, 2 ORDER BY 1, 2;  -- divide by cohort size"],
+  ['Funnel', 'Step counts and step-to-step conversion.', "SELECT COUNT(DISTINCT CASE WHEN step >= 1 THEN user_id END) AS s1,\n       COUNT(DISTINCT CASE WHEN step >= 2 THEN user_id END) AS s2,\n       COUNT(DISTINCT CASE WHEN step >= 3 THEN user_id END) AS s3\nFROM user_max_step;"],
+  ['Experiment readout', 'Intent-to-treat conversion per variant in a fixed window.', "SELECT a.variant,\n       COUNT(DISTINCT a.user_id) AS n,\n       COUNT(DISTINCT o.user_id) AS converted,\n       100.0 * COUNT(DISTINCT o.user_id) / COUNT(DISTINCT a.user_id) AS rate\nFROM assignments a\nLEFT JOIN outcomes o ON o.user_id = a.user_id\n AND o.event_date >= a.assigned_date\n AND o.event_date <  DATEADD('day', 60, a.assigned_date)\nGROUP BY a.variant;"]
+];
+
+const NOTES = {
+  ex8: 'Why LEFT JOIN from users: an INNER join would drop non-bookers and inflate revenue per user.',
+  ex12: 'ROW_NUMBER vs MIN(): MIN(booking_date) gives the date but not the booking_id or service on that row.',
+  ex20: 'Only ~75 users in control. Treatment looks ~3 points better, but at this size that difference could easily be noise — exactly the power problem from the interview. Say so out loud.',
+  ex21: 'Without deduping, the rates would be computed on inflated send counts. Mention the bad load to the data owner.',
+  ex22: 'A ratio under 1 means 90-day revenue doesn’t cover CAC yet. Payback depends on lifetime value, so this is a starting point, not a verdict.'
+};
+
+function code(sql){ return '<pre class="code"><button class="cp" data-copy>Copy</button>' + esc(sql) + '</pre>'; }
+function table(res, limit){
+  if (!res) return '<p class="meta">Query ran. No rows returned.</p>';
+  const num = res.values.length ? res.values[0].map((v,i) => res.values.every(r => r[i] == null || typeof r[i] === 'number')) : [];
+  const rows = res.values.slice(0, limit).map(r => '<tr>' + r.map((v,i) => '<td' + (num[i] ? ' class="n"' : '') + '>' + (v == null ? '<span class="meta">NULL</span>' : esc(typeof v === 'number' ? Math.round(v*10000)/10000 : v)) + '</td>').join('') + '</tr>').join('');
+  return '<table><thead><tr>' + res.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="meta">' + res.values.length + ' row' + (res.values.length === 1 ? '' : 's') + (res.values.length > limit ? ', showing first ' + limit : '') + '</p>';
+}
+function run(sql){ const r = db.exec(sql); return r.length ? r[r.length - 1] : null; }
+function norm(res, ordered){
+  if (!res) return [];
+  let rows = res.values.map(r => r.map(v => v == null ? '∅' : typeof v === 'number' ? (Math.round(v * 100) / 100).toFixed(2) : String(v).trim()).join('\u0001'));
+  if (!ordered) rows.sort();
+  return rows;
+}
+
+function renderCourse(){
+  $('#modules').innerHTML = C.MODULES.map(m => {
+    const exs = C.EX.filter(e => e.m === m.id);
+    return '<article class="mod" id="' + m.id + '"><h2>' + esc(m.title) + '</h2><p class="why">' + esc(m.why) + '</p>' +
+      '<div class="lesson"><ul>' + m.points.map(p => '<li>' + p + '</li>').join('') + '</ul>' + code(m.code) + '</div>' +
+      exs.map(e => '<div class="ex' + (solved.has(e.id) ? ' done' : '') + '" data-id="' + e.id + '"><header><h3>' + esc(e.title) + '</h3>' +
+        '<span class="lvl">' + ['', 'Warm-up', 'Core', 'Interview level'][e.level] + '</span><span class="tick">Solved</span></header>' +
+        '<p class="q">' + e.prompt + '</p>' +
+        '<textarea spellcheck="false" aria-label="Your query for ' + esc(e.title) + '">' + esc(store.get('draft:' + e.id, '-- write your query here\n')) + '</textarea>' +
+        '<div class="row"><button class="pri" data-act="check">Run and check</button><button data-act="run">Run only</button><button data-act="hint">Hint</button><button data-act="sol">Solution</button></div>' +
+        '<div class="hint">' + esc(e.hint) + '</div><div class="msg"></div><div class="out scroll"></div>' +
+        '<div class="sol">' + code(e.sol) + (NOTES[e.id] ? '<p class="meta">' + esc(NOTES[e.id]) + '</p>' : '') + '</div></div>').join('') +
+      '</article>';
+  }).join('');
+}
+function renderStatic(){
+  $('#patlist').innerHTML = PATTERNS.map(p => '<h3>' + esc(p[0]) + '</h3><p>' + esc(p[1]) + '</p>' + code(p[2])).join('');
+  $('#schema').innerHTML = C.SCHEMA.map(t => '<div class="tbl"><h3>' + esc(t.name) + '</h3><p>' + esc(t.note) + '</p>' +
+    t.cols.map(c => '<div><span><code>' + esc(c[0]) + '</code> ' + esc(c[1]) + '</span><span>' + esc(c[2]) + '</span></div>').join('') + '</div>').join('');
+}
+function progress(){
+  const n = solved.size, t = C.EX.length;
+  $('#count').textContent = n + ' / ' + t + ' solved';
+  $('#bar').style.width = (100 * n / t) + '%';
+}
+
+function exAction(card, act){
+  const e = C.EX.find(x => x.id === card.dataset.id), msg = card.querySelector('.msg'), out = card.querySelector('.out');
+  if (act === 'hint') { const h = card.querySelector('.hint'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; return; }
+  if (act === 'sol') { const s = card.querySelector('.sol'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; return; }
+  if (!db) { msg.className = 'msg bad'; msg.textContent = 'The SQL engine hasn’t loaded yet.'; return; }
+  const sql = card.querySelector('textarea').value;
+  let mine;
+  try { mine = run(sql); } catch (err) { msg.className = 'msg bad'; msg.textContent = 'Error: ' + err.message; out.innerHTML = ''; return; }
+  out.innerHTML = table(mine, 50);
+  if (act === 'run') { msg.className = 'msg'; msg.textContent = ''; return; }
+  const want = run(e.sol), a = norm(mine, e.ordered), b = norm(want, e.ordered);
+  const wc = want ? want.columns.length : 0, mc = mine ? mine.columns.length : 0;
+  if (mc === wc && a.length === b.length && a.every((v, i) => v === b[i])) {
+    msg.className = 'msg ok'; msg.textContent = 'Correct.' + (NOTES[e.id] ? ' Open the solution for a note on this one.' : '');
+    solved.add(e.id); store.set('solved', [...solved]); card.classList.add('done'); progress();
+  } else {
+    const tips = [];
+    if (mc !== wc) tips.push('expected ' + wc + ' columns, you have ' + mc);
+    if (a.length !== b.length) tips.push('expected ' + b.length + ' rows, you have ' + a.length);
+    else if (e.ordered && [...a].sort().join() === [...b].sort().join()) tips.push('right rows, wrong order');
+    else tips.push('same row count but some values differ — check filters, rounding and NULL handling');
+    msg.className = 'msg bad'; msg.textContent = 'Not yet: ' + tips.join('; ') + '.';
+  }
+}
+
+document.addEventListener('click', ev => {
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) { const txt = cp.parentElement.textContent.replace(/^(Copy|Copied|Select & copy)/, ''); navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1200); }, () => { cp.textContent = 'Select & copy'; }); return; }
+  const b = ev.target.closest('[data-act]');
+  if (b) exAction(b.closest('.ex'), b.dataset.act);
+});
+document.addEventListener('input', ev => { const card = ev.target.closest('.ex[data-id]'); if (card) store.set('draft:' + card.dataset.id, ev.target.value); });
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName !== 'TEXTAREA') return;
+  if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); const card = ev.target.closest('.ex[data-id]'); if (card) exAction(card, 'check'); else sandbox(); }
+  if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); const t = ev.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); }
+});
+function sandbox(){
+  const msg = $('#sbmsg');
+  if (!db) { msg.className = 'msg bad'; msg.textContent = 'The SQL engine hasn’t loaded yet.'; return; }
+  try { $('#sbout').innerHTML = table(run($('#sbq').value), 200); msg.className = 'msg'; msg.textContent = ''; }
+  catch (err) { msg.className = 'msg bad'; msg.textContent = 'Error: ' + err.message; $('#sbout').innerHTML = ''; }
+}
+$('#sbrun').addEventListener('click', sandbox);
+
+const VIEWS = ['course', 'booklet', 'sandbox'];
+function route(){
+  const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'course';
+  VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
+  if (a11yTop) window.scrollTo(0, 0);
+}
+let a11yTop = false;
+window.addEventListener('hashchange', () => { a11yTop = true; route(); });
+
+renderCourse(); renderStatic(); progress(); route();
+// booklet table-of-contents jumps within the view
+document.querySelectorAll('.toc a').forEach((a, i) => a.addEventListener('click', ev => { ev.preventDefault(); document.querySelectorAll('.bk .card')[i].scrollIntoView({ behavior: 'smooth' }); }));
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (typeof initSqlJs !== 'function') { $('#status').textContent = 'The SQL engine didn’t load. Lessons, hints and solutions still work.'; }
+else initSqlJs().then(SQL => {
+  db = C.buildDB(SQL);
+  const n = run('SELECT (SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM bookings)').values[0];
+  $('#status').textContent = 'Engine ready: ' + n[0].toLocaleString() + ' users and ' + n[1].toLocaleString() + ' bookings loaded. Ctrl/⌘ + Enter runs and checks.';
+}).catch(err => { $('#status').textContent = 'The SQL engine failed to start (' + err.message + '). Lessons, hints and solutions still work.'; });
+}
+</script>
+</body>
+</html>

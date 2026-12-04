@@ -1,0 +1,15 @@
+{
+  "name": "SQL for Marketing Analytics",
+  "short_name": "SQL for Marketing",
+  "description": "Helping you learn and refresh SQL skills for marketing analytics purposes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "en",
+  "background_color": "#fdf6fd",
+  "theme_color": "#ffa9f9",
+  "icons": [
+    { "src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

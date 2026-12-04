@@ -1,0 +1,11 @@
+{
+  "name": "sql-for-marketing-analytics",
+  "version": "1.0.0",
+  "description": "Helping you learn and refresh SQL skills for marketing analytics purposes",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/check-solutions.js",
+    "start": "npx --yes serve ."
+  }
+}
