@@ -1,7 +1,7 @@
 // Offline support. Pages and scripts are network-first, so a new version shows on the next visit;
 // the cache is only the fallback when offline. Images and fonts are cache-first.
-const CACHE = 'sql-mkt-v6';
-const SHELL = ['./', 'index.html', 'course.js', 'vendor/sql-asm.js', 'manifest.webmanifest',
+const CACHE = 'sql-mkt-v7';
+const SHELL = ['./', 'index.html', 'course.js', 'functions.js', 'vendor/sql-asm.js', 'manifest.webmanifest',
   'assets/zen-dots-latin.woff2', 'assets/cat.webp',
   'assets/favicon-32.png', 'assets/favicon-192.png', 'assets/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

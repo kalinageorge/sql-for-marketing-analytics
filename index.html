@@ -77,7 +77,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 <header class="top"><div class="wrap">
   <a class="home" href="https://ladydebug.cc/" title="ladydebug.cc"><img src="assets/favicon-192.png" alt="" width="24" height="24">Home</a>
   <a class="brand" href="#course">SQL Learn &amp; Refresh</a>
-  <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#sandbox">Sandbox</a></nav>
+  <nav class="nav"><a href="#course">Course</a><a href="#booklet">Booklet</a><a href="#functions">Functions</a><a href="#sandbox">Sandbox</a></nav>
   <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 22 solved</span></div>
 </div></header>
 
@@ -235,6 +235,33 @@ WHERE NOT EXISTS (
 </div>
 </section>
 
+<section id="v-functions" hidden>
+<style>
+.fn{padding:clamp(48px,8vw,96px) 0 48px}.fn h1{font-size:clamp(32px,5vw,44px)}.fn>p{color:var(--mute);max-width:72ch;font-size:19px;margin:16px 0 0}
+.fbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:28px 0 8px}
+.fbar input[type=search]{flex:1 1 260px;font:inherit;font-size:16px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink)}
+.fbar input[type=search]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fbar input[type=checkbox]{width:18px;height:18px;accent-color:#17151c;margin:0}
+.fbar label{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:15px;min-height:44px}
+.fjump{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin:8px 0 0}.fjump a{text-decoration:none}.fjump a:hover{text-decoration:underline}
+.fsec{border-top:1px solid var(--line);padding:40px 0 12px;margin-top:40px}.fsec h2{font-size:24px;margin-bottom:10px}.fsec>p{color:var(--mute);margin:0 0 16px;max-width:80ch}
+.ftab{width:100%;min-width:0}.ftab td{white-space:normal;vertical-align:top}.ftab td:nth-child(1){min-width:12em}.ftab td:nth-child(3){min-width:16em}
+.ftab code{background:none;padding:0;font-size:13px}.ftab td:nth-child(1) code{font-weight:600}
+.app{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 10px;border-radius:999px;border:1.5px solid var(--ink);white-space:nowrap;color:#17151c}
+.app.yes{background:var(--pink)}.app.no{background:transparent;color:var(--mute);border-color:var(--line)}.app.alt{background:var(--lav)}
+.altv{display:block;margin-top:4px;font-size:12.5px}
+.fnote{margin:14px 0 0;max-width:80ch}.fempty{color:var(--mute);padding:24px 0}
+@media(max-width:600px){.ftab thead{display:none}.ftab tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.ftab td{border:0;padding:3px 0}.ftab td:nth-child(1),.ftab td:nth-child(3){min-width:0}}
+</style>
+<div class="fn">
+  <h1>Functions</h1>
+  <p>Every SQL function you'll use in marketing analytics work, with what it does and one example. The syntax is Redshift's, which is close to Postgres. The badge shows whether the function runs here in the app: <span class="app yes">yes</span>, <span class="app no">no</span> (warehouse only), or <span class="app alt">alt</span> with the spelling to use here instead.</p>
+  <div class="fbar"><input id="fq" type="search" placeholder="Search functions, e.g. date, rank, null" aria-label="Search functions"><label><input type="checkbox" id="fapp"> Runs in the app</label></div>
+  <div class="fjump" id="fjump"></div>
+  <div id="flist"></div>
+</div>
+</section>
+
 <section id="v-sandbox" hidden>
 <style>
 .sb{padding:clamp(48px,8vw,96px) 0 48px}.sb h1{font-size:clamp(32px,5vw,44px)}.sb>p{color:var(--mute);font-size:19px;margin:16px 0 0}
@@ -272,6 +299,7 @@ ORDER BY users DESC;</textarea>
 
 <script src="vendor/sql-asm.js"></script>
 <script src="course.js"></script>
+<script src="functions.js"></script>
 <script>
 {
 const C = window.COURSE, $ = s => document.querySelector(s);
@@ -390,7 +418,7 @@ function sandbox(){
 }
 $('#sbrun').addEventListener('click', sandbox);
 
-const VIEWS = ['course', 'booklet', 'sandbox'];
+const VIEWS = ['course', 'booklet', 'functions', 'sandbox'];
 function route(){
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'course';
   VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
@@ -400,7 +428,27 @@ function route(){
 let a11yTop = false;
 window.addEventListener('hashchange', () => { a11yTop = true; route(); });
 
-renderCourse(); renderStatic(); progress(); route();
+function md(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>'); }
+function renderFunctions(){
+  const F = window.FUNCTIONS || [], q = $('#fq').value.trim().toLowerCase(), onlyApp = $('#fapp').checked;
+  let shown = 0;
+  const html = F.map(sec => {
+    const rows = sec.rows.filter(r => (!q || r.join(' ').toLowerCase().includes(q) || sec.title.toLowerCase().includes(q)) && (!onlyApp || r[3] !== 'no'));
+    if (!rows.length) return '';
+    shown += rows.length;
+    return '<section class="fsec" id="f-' + sec.id + '"><h2>' + esc(sec.title) + '</h2><p>' + md(sec.intro) + '</p><div class="scroll"><table class="ftab"><thead><tr><th>Function</th><th>What it does</th><th>Example</th><th>In the app</th></tr></thead><tbody>' +
+      rows.map(r => {
+        const a = r[3], badge = a === 'yes' ? '<span class="app yes">yes</span>' : a === 'no' ? '<span class="app no">no</span>' : '<span class="app alt">alt</span><code class="altv">' + esc(a) + '</code>';
+        return '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + esc(r[1]) + '</td><td><code>' + esc(r[2]) + '</code></td><td>' + badge + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (q || onlyApp ? '' : sec.notes.map(n => '<p class="fnote">' + md(n) + '</p>').join('')) + '</section>';
+  }).join('');
+  $('#flist').innerHTML = html || '<p class="fempty">No functions match that search.</p>';
+  $('#fjump').innerHTML = F.map(s => '<a href="#functions" data-f="' + s.id + '">' + esc(s.title.replace(' functions', '')) + '</a>').join(' · ');
+}
+$('#fq').addEventListener('input', renderFunctions);
+$('#fapp').addEventListener('change', renderFunctions);
+$('#fjump').addEventListener('click', ev => { const a = ev.target.closest('[data-f]'); if (!a) return; ev.preventDefault(); const el = document.getElementById('f-' + a.dataset.f); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
+renderCourse(); renderStatic(); renderFunctions(); progress(); route();
 // booklet table-of-contents jumps within the view
 document.querySelectorAll('.toc a').forEach((a, i) => a.addEventListener('click', ev => { ev.preventDefault(); document.querySelectorAll('.bk .card')[i].scrollIntoView({ behavior: 'smooth' }); }));
 

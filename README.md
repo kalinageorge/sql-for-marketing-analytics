@@ -29,6 +29,17 @@ Each exercise has a hint and a reference solution. **Run and check** compares yo
 - 12 query patterns to know by heart
 - a checklist for live SQL tests
 
+**Functions.** A searchable cheat sheet of about 90 SQL functions and clauses, grouped as:
+- aggregate
+- window
+- conditional and NULL
+- date and time
+- string
+- math and type conversion
+- clauses and operators
+
+Each entry says what it does and gives one example. It also shows whether it runs in this app, and if not, the spelling to use instead. Syntax follows Redshift/Postgres, with BigQuery differences noted. The data lives in `functions.js`.
+
 **Sandbox.** A free editor and a description of each table.
 
 ## The practice dataset
