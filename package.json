@@ -5,7 +5,10 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node tests/check-solutions.js",
+    "test": "node tests/check-solutions.js && node tests/check-martech.mjs",
     "start": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "@duckdb/node-api": "1.4.3-r.3"
   }
 }

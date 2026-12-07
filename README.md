@@ -42,6 +42,26 @@ Each entry says what it does and gives one example. It also shows whether it run
 
 **Sandbox.** A free editor and a description of each table.
 
+## v2: SQL for Martech
+
+A harder, practice-first course in [`v2/`](v2/), live at https://ladydebug.cc/learn-sql/v2/. It covers GA4 event data, CRM pipelines and attribution in 3 days and a timed capstone:
+
+| Day | Drills |
+| --- | --- |
+| 1 | Campaign KPIs with safe maths · Ecommerce funnel · Revenue hygiene |
+| 2 | True sessions and page paths · Repeat-purchase cohorts · Rolling 7-day ROAS |
+| 3 | Session source and medium from params · Spend to pipeline without fan-out · First, last and last non-direct touch |
+| Capstone | Paid search spend rose but pipeline didn't (45 minutes) |
+
+How it works:
+- **Engine.** SQL runs on DuckDB in the browser, which accepts most BigQuery syntax: `UNNEST(event_params) AS p`, `SAFE_DIVIDE`, `QUALIFY`, `PARSE_DATE`, `TIMESTAMP_MICROS`.
+- **Data.** A fictional coffee roaster with a GA4 export (nested `event_params`, `items` and `_table_suffix` with intraday rows), `ad_spend`, `crm_leads` and `crm_opportunities`. Traps are planted on purpose: duplicate purchases, shared `ga_session_id`s, missing UTMs, time zone gaps, webhook duplicates and fan-out.
+- **Teaching.** Hints come in steps, the reference answer unlocks after a try, and each solved drill ends with a trap question.
+- **Notebook.** Exports your snippets and trap answers as Markdown.
+- **Real data.** Some drills include a "Run it for real" query for Google's public GA4 sample in BigQuery.
+
+The first visit downloads the DuckDB WebAssembly engine (about 8 MB) from jsDelivr.
+
 ## The practice dataset
 
 The dataset is a made-up pet-sitting marketplace, generated in the browser from a fixed seed so everyone gets the same numbers.
@@ -80,7 +100,7 @@ Then open the address it prints. Opening `index.html` directly from disk also wo
 
 ## Tests
 
-`npm test` runs every reference solution against the dataset and fails if one breaks. The GitHub Actions workflow runs this on every push, then deploys the site to GitHub Pages.
+`npm test` runs every reference solution for both courses (v1 on SQLite, v2 on DuckDB) and fails if one breaks. Run `npm install` first. The GitHub Actions workflow runs this on every push, then deploys the site to GitHub Pages.
 
 ## Contributing
 

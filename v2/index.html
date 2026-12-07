@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL for Martech: GA4, CRM and Attribution | LadyDebug_</title>
+<meta name="description" content="A practice-first SQL course for marketing analytics: GA4 event data, funnels, sessions, cohorts, CRM stitching and attribution. Real SQL runs in your browser and checks your answers.">
+<meta name="theme-color" content="#fdf6fd">
+<link rel="canonical" href="https://ladydebug.cc/learn-sql/v2/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="../assets/zen-dots-latin.woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same look as ladydebug.cc and SQL Learn & Refresh: blush ground, ink text, pink pill for the main action,
+   lavender for the current page, hairlines instead of boxes, Zen Dots for page titles, JetBrains Mono for code. */
+@font-face{font-family:'Zen Dots';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/zen-dots-latin.woff2') format('woff2')}
+:root{color-scheme:light;--bg:#fdf6fd;--ink:#17151c;--mute:#5d5866;--surface:#f4f0f8;--field:#ffffff;--line:rgba(23,21,28,.14);--lav:#e5dfff;--ok:#0b6b3a;--pink:#ffa9f9;--yellow:#fff7ad;--bad:#a3271a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1{font-family:'Zen Dots',-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-weight:400;letter-spacing:-.01em}
+h2,h3{font-weight:600;letter-spacing:-.015em}h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}p,li{text-wrap:pretty}a{color:var(--ink)}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-size:.86em;background:var(--surface);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button{font:inherit;font-size:14.5px;min-height:40px;padding:0 18px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer;transition:transform .15s ease,background-color .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--pink);font-weight:700;padding:0 22px}
+button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,20px)}
+.ld{font-family:"Times New Roman",Times,serif;font-style:italic}.tag{background:var(--yellow);color:#17151c;padding:1px 10px 3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:18px;font-weight:700}
+.home img{width:32px;height:32px;display:block}
+.brand{margin-inline-end:auto;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;padding-inline-start:16px;border-inline-start:1px solid var(--line)}
+@media(max-width:600px){.top{position:static}.brand{display:none}.home{margin-inline-end:auto}}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg)}
+.nav a[aria-current=page]{background:var(--lav)}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meter i{display:block;width:72px;height:10px;background:var(--bg);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.meter i span{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+.hero{padding:clamp(48px,8vw,96px) 0 32px;position:relative}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:16ch}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.hero::before{content:"";position:absolute;z-index:-1;width:min(560px,90vw);aspect-ratio:1;left:-12%;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,169,249,.38) 0%,rgba(255,169,249,.16) 42%,rgba(255,169,249,0) 70%);filter:blur(10px);pointer-events:none}
+.byrow{display:flex;align-items:flex-end;gap:14px;margin-top:16px}.byrow .by{font-size:clamp(20px,2.4vw,26px)}
+.cat{width:56px;height:auto;image-rendering:pixelated}
+.hero p{max-width:72ch;color:var(--mute);margin:20px 0 0;font-size:19px;line-height:1.55}
+.status{font-size:14px!important;margin-top:16px!important}
+.loadbar{height:4px;max-width:420px;background:var(--surface);border-radius:2px;margin-top:10px;overflow:hidden}.loadbar span{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+</style>
+<header class="top"><div class="wrap">
+  <a class="home" href="https://ladydebug.cc/" title="ladydebug.cc"><img src="../assets/favicon-192.png" alt="" width="24" height="24">Home</a>
+  <a class="brand" href="#course">SQL for Martech</a>
+  <nav class="nav"><a href="#course">Course</a><a href="#notebook">Notebook</a><a href="#sandbox">Sandbox</a></nav>
+  <div class="meter" aria-live="polite"><i><span id="bar"></span></i><span id="count">0 / 9 solved</span></div>
+</div></header>
+
+<main class="wrap">
+
+<section id="v-course">
+  <div class="hero">
+    <p class="eyebrow">Practice-first course · 3 days + capstone</p>
+    <h1>SQL for Martech</h1>
+    <div class="byrow"><span class="by ld tag">GA4, CRM and attribution</span><img class="cat" src="../assets/cat.webp" alt="" width="258" height="184"></div>
+    <p>Nine drills and a timed case on a fictional coffee roaster: GA4 export data, ad spend, and a CRM fed by a web form. You get the business context and the task first. Hints come in steps, and the reference answer unlocks only after you’ve tried. Every solved drill drops a clean snippet into your notebook.</p>
+    <p class="status" id="status">Loading the SQL engine (DuckDB, about 8 MB, once)…</p>
+    <div class="loadbar" aria-hidden="true"><span id="lb"></span></div>
+  </div>
+
+<style>
+.step{border-top:1px solid var(--line);padding:56px 0 16px}
+.step h2{font-size:clamp(26px,3.4vw,34px)}
+.step .why{color:var(--mute);margin:10px 0 24px;max-width:80ch;font-size:19px;line-height:1.5}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.tbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 32px;margin:8px 0 24px}
+.tbl h3{font-size:15px;font-family:"JetBrains Mono",ui-monospace,monospace}.tbl p{margin:4px 0 8px;color:var(--mute);font-size:14.5px}
+.tbl div{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0;font-size:13.5px}
+.tbl div span:first-child{font-family:"JetBrains Mono",ui-monospace,monospace}.tbl div span:last-child{color:var(--mute);text-align:right}
+.dial{width:100%;min-width:0}.dial td{white-space:normal;vertical-align:top;font-size:14px}.dial td:nth-child(2),.dial td:nth-child(3){font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+@media(max-width:600px){.dial thead{display:none}.dial tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.dial td{border:0;padding:2px 0}.dial td:first-child{font-weight:600}.dial td:nth-child(2)::before{content:"Here: ";font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:var(--mute)}.dial td:nth-child(3)::before{content:"BigQuery: ";font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:var(--mute)}}
+pre.code{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);padding:16px 18px;border-radius:12px;font-size:13.5px;line-height:1.6;position:relative}
+.cp{position:absolute;top:6px;right:6px;min-height:28px;padding:0 10px;font-size:12px;border-width:1px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+.dr{padding:36px 0 8px;margin-top:28px;border-top:1px solid var(--line)}
+.dr header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dr h3{font-size:21px}.did{font-family:'Zen Dots',sans-serif;font-size:14px;color:#b0279f}
+.lvl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tick{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--ok);display:none}.tick::before{content:"✓ "}.dr.done .tick{display:inline}
+.ctx{color:var(--mute);margin:10px 0 6px;max-width:88ch}.task{margin:6px 0 16px;max-width:88ch}.task b{font-weight:600}
+textarea{width:100%;min-height:170px;font-size:15px;line-height:1.55;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);resize:vertical;tab-size:2}
+textarea:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,169,249,.55)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.msg{margin-top:14px;font-size:15px;max-width:88ch}.msg:empty{display:none}.msg.ok{color:var(--ok);font-weight:600}.msg.bad{color:var(--bad)}
+.hints p{margin:12px 0 0;padding:2px 0 2px 14px;border-left:3px solid var(--pink);max-width:88ch}
+.out{margin-top:16px}.out:empty{display:none}
+table{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
+th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--mute)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--mute);margin-top:8px}
+.trap{display:none;margin-top:22px;background:var(--surface);border-radius:14px;padding:18px 20px}
+.dr.done .trap{display:block}
+.trap h4{margin:0 0 6px;font-size:16px}.trap h4::before{content:"Trap · ";color:#b0279f}
+.trap textarea{min-height:90px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:15px}
+.trap .ans{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+details.bq{margin-top:16px}details.bq summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.sol{display:none;margin-top:16px}
+.cap .timer{font-family:'Zen Dots',sans-serif;font-size:clamp(28px,4vw,40px);font-variant-numeric:tabular-nums}
+.cap .timer.late{color:var(--bad)}
+.rub label{display:flex;gap:10px;align-items:flex-start;margin:10px 0;max-width:88ch;cursor:pointer}
+.rub input{width:20px;height:20px;margin-top:3px;accent-color:#17151c;flex:none}
+</style>
+
+  <article class="step" id="setup">
+    <h2>Step 1: The workspace</h2>
+    <p class="why">The dataset is a fictional coffee roaster that sells online and takes wholesale enquiries from cafés. It runs September to November 2026, and “today” is 1 December. The SQL engine is DuckDB, set up to accept most BigQuery syntax. The traps are planted on purpose; each drill tells you which one to look for.</p>
+    <div class="tbls" id="schema"></div>
+    <h3 style="font-size:19px;margin:8px 0 10px">Dialect: what runs here vs BigQuery</h3>
+    <div class="scroll"><table class="dial"><thead><tr><th>What</th><th>Here</th><th>In BigQuery</th></tr></thead><tbody id="dial"></tbody></table></div>
+    <p class="meta">Snowflake and Redshift are close to what runs here: <code>DATEDIFF('day', a, b)</code>, <code>QUALIFY</code> (Snowflake), and <code>LATERAL FLATTEN</code> (Snowflake) or PartiQL (Redshift) in place of <code>UNNEST</code>.</p>
+    <div class="dr" data-free="1"><header><h3>Warm-up</h3><span class="lvl">Not graded</span></header>
+      <p class="task">Run this to see how GA4 rows look. Then change it: try <code>event_name = 'purchase'</code> and pull <code>ecommerce.transaction_id</code>.</p>
+      <textarea spellcheck="false" aria-label="Warm-up query" id="warm"></textarea>
+      <div class="row"><button class="pri" data-act="run">Run</button></div><div class="msg"></div><div class="out scroll"></div></div>
+  </article>
+  <div id="days"></div>
+  <article class="step cap" id="capstone"></article>
+</section>
+
+<section id="v-notebook" hidden>
+<style>
+.nb{padding:clamp(48px,8vw,96px) 0 48px}.nb h1{font-size:clamp(32px,5vw,44px)}.nb>p{color:var(--mute);max-width:72ch;font-size:19px;margin:16px 0 0}
+.nbe{border-top:1px solid var(--line);padding:28px 0 8px;margin-top:28px}.nbe h2{font-size:21px;margin-bottom:6px}.nbe p{max-width:88ch;margin:8px 0}
+.empty{color:var(--mute);padding:28px 0}
+</style>
+<div class="nb">
+  <h1>SQL MARTECH notebook</h1>
+  <p>Each solved drill adds your working query, the pattern in one line, and your answer to its trap. Together they make your reference sheet. Copy it as Markdown into Notion, Obsidian or a gist.</p>
+  <div class="row" style="margin-top:20px"><button class="pri" id="nbcopy">Copy as Markdown</button><button id="nbdl">Download .md</button><button id="nbclear">Clear notebook</button></div>
+  <div class="msg" id="nbmsg"></div>
+  <div id="nblist"></div>
+</div>
+</section>
+
+<section id="v-sandbox" hidden>
+<style>.sb{padding:clamp(48px,8vw,96px) 0 48px}.sb h1{font-size:clamp(32px,5vw,44px)}.sb>p{color:var(--mute);font-size:19px;margin:16px 0 0}</style>
+<div class="sb">
+  <h1>Sandbox</h1>
+  <p>Free practice on the same four tables. Ctrl/⌘ + Enter runs the query.</p>
+  <div class="dr" data-free="1" style="border-top:0">
+    <textarea spellcheck="false" aria-label="SQL query" id="sbq">SELECT platform, ROUND(SUM(spend), 2) AS spend
+FROM ad_spend
+GROUP BY platform
+ORDER BY spend DESC;</textarea>
+    <div class="row"><button class="pri" data-act="run">Run</button></div><div class="msg"></div><div class="out scroll"></div>
+  </div>
+</div>
+</section>
+
+</main>
+<footer class="wrap meta" style="padding-block:40px 48px;margin-top:48px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px">
+  <span>Made by <a href="https://ladydebug.cc"><span class="ld">LadyDebug_</span></a></span>
+  <span>Further practice: <a href="https://mode.com/sql-tutorial">Mode SQL Tutorial</a> · <a href="https://datalemur.com/">DataLemur</a> · <a href="https://www.stratascratch.com/">StrataScratch</a> · <a href="https://www.tanelytics.com/">Tanelytics GA4 guides</a></span>
+  <span>The dataset is made up for practice.</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="drills.js"></script>
+<script type="module">
+const DUCK = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/dist/';
+const M = window.MARTECH, D = window.MT_DRILLS, $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem('sqlmt:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlmt:'+k,JSON.stringify(v))}catch(e){}}};
+const ALL = [...D.DRILLS, D.CAPSTONE];
+const state = store.get('state', {});            // per drill: {tries, hints, solved, trapAnswer, revealed}
+const notebook = store.get('notebook', {});      // per drill: {sql, note, trapQ, trapA, at}
+let conn = null;
+const st = id => (state[id] = state[id] || {tries: 0, hints: 0, solved: false});
+const save = () => { store.set('state', state); store.set('notebook', notebook); };
+
+// ---------- engine ----------
+function lb(p){ $('#lb').style.width = p + '%'; }
+async function boot(){
+  try {
+    lb(10);
+    const duckdb = await import('./vendor/duckdb-browser.mjs');
+    const bundles = { mvp: { mainModule: DUCK + 'duckdb-mvp.wasm', mainWorker: DUCK + 'duckdb-browser-mvp.worker.js' },
+                      eh: { mainModule: DUCK + 'duckdb-eh.wasm', mainWorker: DUCK + 'duckdb-browser-eh.worker.js' } };
+    const bundle = await duckdb.selectBundle(bundles);
+    const wurl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], {type: 'text/javascript'}));
+    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(wurl));
+    $('#status').textContent = 'Downloading the SQL engine…'; lb(25);
+    await db.instantiate(bundle.mainModule); URL.revokeObjectURL(wurl);
+    await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true, castTimestampToDate: true } }); lb(70);
+    $('#status').textContent = 'Building the practice data…';
+    const plan = M.loadPlan(M.generate());
+    for (const f of plan.files) await db.registerFileText(f.name, f.text);
+    conn = await db.connect(); lb(85);
+    for (const s of plan.sql) { try { await conn.query(s); } catch (e) { throw new Error(e.message + ' (while loading data)'); } }
+    lb(100); setTimeout(() => $('.loadbar').style.display = 'none', 600);
+    const n = await run("SELECT (SELECT COUNT(*) FROM events) e, (SELECT COUNT(*) FROM crm_leads) l");
+    $('#status').textContent = `Ready: ${n.rows[0][0].toLocaleString()} GA4 events and ${n.rows[0][1]} CRM leads loaded. Ctrl/⌘ + Enter runs a query.`;
+  } catch (err) {
+    $('.loadbar').style.display = 'none';
+    $('#status').textContent = 'The SQL engine couldn’t start here (' + err.message + '). Context, tasks and hints still work; try another browser to run queries.';
+  }
+}
+function cell(v, type){
+  if (v == null) return null;
+  if (typeof v === 'bigint') return Number(v);
+  const t = String(type);
+  if (/^Date|^Timestamp/.test(t)) { const d = new Date(Number(v)); if (isNaN(d)) return String(v); const s = d.toISOString(); return s.endsWith('T00:00:00.000Z') ? s.slice(0, 10) : s.slice(0, 19).replace('T', ' '); }
+  if (typeof v === 'object') return JSON.stringify(v.toJSON ? v.toJSON() : v, (k, x) => typeof x === 'bigint' ? Number(x) : x);
+  return v;
+}
+async function run(sql){
+  const res = await conn.query(M.bqUnnest(sql));
+  const fields = res.schema.fields;
+  const rows = res.toArray().map(r => fields.map(f => cell(r[f.name], f.type)));
+  return { cols: fields.map(f => f.name), rows };
+}
+function table(res, limit){
+  if (!res.cols.length) return '<p class="meta">Done. No rows returned.</p>';
+  const num = res.cols.map((c, i) => res.rows.length > 0 && res.rows.every(r => r[i] == null || typeof r[i] === 'number'));
+  const body = res.rows.slice(0, limit).map(r => '<tr>' + r.map((v, i) => '<td' + (num[i] ? ' class="n"' : '') + '>' + (v == null ? '<span class="meta">NULL</span>' : esc(typeof v === 'number' ? Math.round(v * 10000) / 10000 : v)) + '</td>').join('') + '</tr>').join('');
+  return '<table><thead><tr>' + res.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table><p class="meta">' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + (res.rows.length > limit ? ', showing ' + limit : '') + '</p>';
+}
+const norm = (res, ordered) => { const rows = res.rows.map(r => r.map(v => v == null ? '∅' : typeof v === 'number' ? (Math.round(v * 100) / 100).toFixed(2) : String(v).trim().replace(/ 00:00:00$/, '')).join('\u0001')); if (!ordered) rows.sort(); return rows; };
+const code = (s) => '<pre class="code"><button class="cp" data-copy>Copy</button>' + esc(s) + '</pre>';
+
+// ---------- render ----------
+function drillHTML(d, cap){
+  const s = st(d.id), draft = store.get('draft:' + d.id, '-- your query\n');
+  return `<div class="dr${s.solved ? ' done' : ''}" data-id="${d.id}">
+    <header>${cap ? '' : `<span class="did">${d.id}</span><h3>${esc(d.title)}</h3>`}<span class="lvl">${esc(d.level || 'Timed case')}</span><span class="tick">Solved</span></header>
+    ${cap ? '' : `<p class="ctx">${d.context}</p>`}<p class="task"><b>Task.</b> ${d.task}</p>
+    <textarea spellcheck="false" aria-label="Your query for ${esc(d.title)}">${esc(draft)}</textarea>
+    <div class="row"><button class="pri" data-act="check">Run and check</button><button data-act="run">Run only</button><button data-act="hint">${s.hints >= d.hints.length ? 'No more hints' : 'Hint ' + (s.hints + 1) + ' of ' + d.hints.length}</button><button data-act="sol"${s.tries || s.solved ? '' : ' disabled'}>${s.tries || s.solved ? 'Reference answer' : 'Reference answer (after a try)'}</button></div>
+    <div class="hints">${d.hints.slice(0, s.hints).map(h => '<p>' + h + '</p>').join('')}</div>
+    <div class="msg"></div><div class="out scroll"></div>
+    <div class="sol">${code(d.sol)}</div>
+    ${d.trap ? `<div class="trap"><h4>${esc(d.trap.title)}</h4><p>${d.trap.q}</p><textarea data-trap aria-label="Your answer to the trap">${esc(s.trapAnswer || '')}</textarea><div class="row"><button data-act="reveal">Compare with mine</button></div><div class="ans"${s.revealed ? ' style="display:block"' : ''}><p>${d.trap.a}</p></div></div>` : ''}
+    ${d.bq ? `<details class="bq"><summary>Run it for real in BigQuery</summary><p class="meta">Paste into your BigQuery sandbox. It reads Google’s public GA4 sample (Nov 2020 – Jan 2021). Nothing is checked there; it’s the same pattern on real data.</p>${code(d.bq)}</details>` : ''}
+  </div>`;
+}
+function render(){
+  $('#schema').innerHTML = M.SCHEMA.map(t => `<div class="tbl"><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p>${t.cols.map(c => `<div><span>${esc(c[0])}</span><span>${esc(c[2] || c[1])}</span></div>`).join('')}</div>`).join('');
+  $('#dial').innerHTML = D.SETUP.dialect.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+  $('#warm').value = D.SETUP.warmup;
+  $('#days').innerHTML = D.DAYS.map((day, i) => `<article class="step" id="${day.id}"><h2>Step ${i + 2}: ${esc(day.title)}</h2><p class="why">${esc(day.why)}</p>${D.DRILLS.filter(x => x.day === day.id).map(x => drillHTML(x)).join('')}</article>`).join('');
+  const C = D.CAPSTONE, cs = st('CAP');
+  $('#capstone').innerHTML = `<h2>Step 5: ${esc(C.title)}</h2><p class="why">${esc(C.brief)}</p>
+    <div class="row"><span class="timer" id="timer">45:00</span><button id="tstart">${cs.start ? 'Restart timer' : 'Start the 45-minute timer'}</button></div>
+    ${drillHTML(C, true)}
+    <h3 style="font-size:19px;margin:28px 0 8px">Your diagnosis</h3>
+    <textarea id="diag" style="font-family:inherit;min-height:160px" aria-label="Your diagnosis">${esc(cs.diagnosis || '')}</textarea>
+    <h3 style="font-size:19px;margin:24px 0 4px">Score yourself</h3><div class="rub">${C.rubric.map((r, i) => `<label><input type="checkbox" data-rub="${i}"${(cs.rubric || [])[i] ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('')}</div>
+    <p class="meta" id="rscore"></p><div class="row"><button class="pri" id="capsave">Save case to notebook</button></div>`;
+  score(); progress(); renderNotebook(); tick();
+}
+function progress(){ const n = D.DRILLS.filter(d => st(d.id).solved).length; $('#count').textContent = n + ' / ' + D.DRILLS.length + ' solved'; $('#bar').style.width = (100 * n / D.DRILLS.length) + '%'; }
+function score(){ const r = st('CAP').rubric || []; $('#rscore').textContent = r.filter(Boolean).length + ' of ' + D.CAPSTONE.rubric.length + ' points'; }
+
+// ---------- notebook ----------
+function md(){
+  const ids = ALL.map(d => d.id).filter(id => notebook[id]);
+  if (!ids.length) return '';
+  let out = '# SQL MARTECH notebook\n\n';
+  ids.forEach(id => { const e = notebook[id], d = ALL.find(x => x.id === id);
+    out += `## ${id === 'CAP' ? '' : id + ' '}${d.title}\n\n**Pattern:** ${e.note}\n\n\`\`\`sql\n${e.sql.trim()}\n\`\`\`\n\n`;
+    if (e.trapQ) out += `**Trap:** ${strip(e.trapQ)}\n\n**My answer:** ${e.trapA ? e.trapA.trim() : '_not written yet_'}\n\n`;
+    if (e.diagnosis) out += `**Diagnosis:**\n\n${e.diagnosis.trim()}\n\n**Score:** ${e.score}\n\n`; });
+  return out;
+}
+const strip = h => { const t = document.createElement('div'); t.innerHTML = h; return t.textContent; };
+function renderNotebook(){
+  const ids = ALL.map(d => d.id).filter(id => notebook[id]);
+  $('#nblist').innerHTML = ids.length ? ids.map(id => { const e = notebook[id], d = ALL.find(x => x.id === id);
+    return `<div class="nbe"><h2>${id === 'CAP' ? '' : esc(id) + ' · '}${esc(d.title)}</h2><p><b>Pattern:</b> ${esc(e.note)}</p>${code(e.sql)}${e.trapQ ? `<p><b>Trap:</b> ${esc(strip(e.trapQ))}</p><p><b>My answer:</b> ${esc(e.trapA || 'not written yet')}</p>` : ''}${e.diagnosis ? `<p><b>Diagnosis:</b> ${esc(e.diagnosis)}</p><p class="meta">${esc(e.score)}</p>` : ''}</div>`; }).join('')
+    : '<p class="empty">Nothing here yet. Solve a drill and its snippet lands here.</p>';
+}
+function addNote(d, sql){ notebook[d.id] = Object.assign(notebook[d.id] || {}, { sql, note: d.note ? d.note.text : 'Capstone query', trapQ: d.trap ? d.trap.q : '', trapA: st(d.id).trapAnswer || '', at: Date.now() }); save(); renderNotebook(); }
+
+// ---------- actions ----------
+async function act(card, a){
+  const id = card.dataset.id, d = ALL.find(x => x.id === id), msg = card.querySelector('.msg'), out = card.querySelector('.out');
+  if (a === 'hint') { const s = st(id); if (s.hints < d.hints.length) { s.hints++; save(); card.querySelector('.hints').innerHTML = d.hints.slice(0, s.hints).map(h => '<p>' + h + '</p>').join(''); const b = card.querySelector('[data-act=hint]'); b.textContent = s.hints >= d.hints.length ? 'No more hints' : 'Hint ' + (s.hints + 1) + ' of ' + d.hints.length; } return; }
+  if (a === 'sol') { const el = card.querySelector('.sol'); el.style.display = el.style.display === 'block' ? 'none' : 'block'; return; }
+  if (a === 'reveal') { const s = st(id); s.revealed = true; s.trapAnswer = card.querySelector('[data-trap]').value; save(); card.querySelector('.ans').style.display = 'block'; if (notebook[id]) { notebook[id].trapA = s.trapAnswer; save(); renderNotebook(); } return; }
+  if (!conn) { msg.className = 'msg bad'; msg.textContent = 'The SQL engine is still loading.'; return; }
+  const sql = card.querySelector('textarea').value;
+  msg.className = 'msg'; msg.textContent = 'Running…';
+  let mine;
+  try { mine = await run(sql); } catch (err) { msg.className = 'msg bad'; msg.textContent = 'Error: ' + String(err.message).split('\n')[0]; out.innerHTML = ''; if (a === 'check' && d) { st(id).tries++; save(); unlock(card); } return; }
+  out.innerHTML = table(mine, 60);
+  if (a === 'run' || !d) { msg.className = 'msg'; msg.textContent = ''; return; }
+  const s = st(id); s.tries++;
+  const want = await run(d.sol), A = norm(mine, d.ordered), B = norm(want, d.ordered);
+  if (mine.cols.length === want.cols.length && A.length === B.length && A.every((v, i) => v === B[i])) {
+    s.solved = true; msg.className = 'msg ok'; msg.textContent = d.trap ? 'Correct. Now the trap below: answer it in your own words before you compare.' : 'Correct.';
+    card.classList.add('done'); addNote(d, sql); progress();
+  } else {
+    const tips = [];
+    if (mine.cols.length !== want.cols.length) tips.push(`expected ${want.cols.length} columns (${want.cols.join(', ')}), you have ${mine.cols.length}`);
+    if (A.length !== B.length) tips.push(`expected ${B.length} rows, you have ${A.length}`);
+    else if (d.ordered && [...A].sort().join() === [...B].sort().join()) tips.push('right rows, wrong order');
+    else if (mine.cols.length === want.cols.length) {
+      const diff = want.cols.filter((c, i) => { const x = mine.rows.map(r => r[i]), y = want.rows.map(r => r[i]); return norm({rows: x.map(v => [v])}, d.ordered).join() !== norm({rows: y.map(v => [v])}, d.ordered).join(); });
+      tips.push(diff.length ? 'same shape, but these columns differ: ' + diff.join(', ') + '. Check filters, dedupe, rounding and NULL handling' : 'values differ');
+    }
+    msg.className = 'msg bad'; msg.textContent = 'Not yet: ' + tips.join('; ') + '.' + (s.hints < d.hints.length ? ' A hint might help.' : '');
+  }
+  save(); unlock(card);
+}
+function unlock(card){ const b = card.querySelector('[data-act=sol]'); if (b && b.disabled) { b.disabled = false; b.textContent = 'Reference answer'; } }
+
+document.addEventListener('click', ev => {
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) { const txt = cp.parentElement.textContent.replace(/^(Copy|Copied|Select & copy)/, ''); navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1200); }, () => cp.textContent = 'Select & copy'); return; }
+  const b = ev.target.closest('[data-act]'); if (b) act(b.closest('.dr'), b.dataset.act);
+});
+document.addEventListener('input', ev => {
+  const card = ev.target.closest('.dr[data-id]');
+  if (card && ev.target.matches('[data-trap]')) { st(card.dataset.id).trapAnswer = ev.target.value; save(); return; }
+  if (card && ev.target.tagName === 'TEXTAREA') store.set('draft:' + card.dataset.id, ev.target.value);
+  if (ev.target.id === 'diag') { st('CAP').diagnosis = ev.target.value; save(); }
+  if (ev.target.matches('[data-rub]')) { const c = st('CAP'); c.rubric = c.rubric || []; c.rubric[+ev.target.dataset.rub] = ev.target.checked; save(); score(); }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName !== 'TEXTAREA' || ev.target.matches('[data-trap],#diag')) return;
+  if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); const card = ev.target.closest('.dr'); act(card, card.dataset.id ? 'check' : 'run'); }
+  if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); const t = ev.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); }
+});
+// capstone timer and save
+function tick(){
+  const c = st('CAP'), el = $('#timer'); if (!el) return;
+  if (!c.start) { el.textContent = '45:00'; return; }
+  const left = D.CAPSTONE.minutes * 60 - Math.floor((Date.now() - c.start) / 1000), a = Math.abs(left);
+  el.textContent = (left < 0 ? '−' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+  el.classList.toggle('late', left < 0);
+}
+setInterval(tick, 1000);
+document.addEventListener('click', ev => {
+  if (ev.target.id === 'tstart') { st('CAP').start = Date.now(); save(); ev.target.textContent = 'Restart timer'; tick(); }
+  if (ev.target.id === 'capsave') { const c = st('CAP'), card = $('.dr[data-id=CAP]');
+    notebook.CAP = { sql: card.querySelector('textarea').value, note: 'Diagnose a spend-vs-pipeline gap: spend by campaign → clean leads → opportunity rate on mature leads only.', diagnosis: c.diagnosis || '', score: $('#rscore').textContent, at: Date.now() };
+    save(); renderNotebook(); ev.target.textContent = 'Saved'; setTimeout(() => ev.target.textContent = 'Save case to notebook', 1400); }
+  if (ev.target.id === 'nbcopy') { const t = md(); if (!t) { $('#nbmsg').textContent = 'Nothing to copy yet.'; return; } navigator.clipboard.writeText(t).then(() => { $('#nbmsg').className = 'msg ok'; $('#nbmsg').textContent = 'Copied. Paste it into your notes.'; }, () => { $('#nbmsg').className = 'msg bad'; $('#nbmsg').textContent = 'Copy was blocked here; use Download instead.'; }); }
+  if (ev.target.id === 'nbdl') { const t = md(); if (!t) { $('#nbmsg').textContent = 'Nothing to download yet.'; return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], {type: 'text/markdown'})); a.download = 'sql-martech-notebook.md'; document.body.appendChild(a); a.click(); a.remove(); }
+  if (ev.target.id === 'nbclear') { if (ev.target.dataset.sure) { for (const k in notebook) delete notebook[k]; save(); renderNotebook(); ev.target.textContent = 'Clear notebook'; delete ev.target.dataset.sure; } else { ev.target.dataset.sure = 1; ev.target.textContent = 'Click again to clear'; } }
+});
+
+// ---------- views ----------
+const VIEWS = ['course', 'notebook', 'sandbox'];
+function route(){ const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'course'; VIEWS.forEach(x => $('#v-' + x).hidden = x !== v); document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v)); }
+window.addEventListener('hashchange', () => { route(); if (VIEWS.includes(location.hash.slice(1))) window.scrollTo(0, 0); });
+render(); route(); boot();
+</script>
+</body>
+</html>
