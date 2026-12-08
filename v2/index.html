@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="../assets/zen-dots-latin.woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -57,7 +58,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visibl
 .cat{width:56px;height:auto;image-rendering:pixelated}
 .hero p{max-width:72ch;color:var(--mute);margin:20px 0 0;font-size:19px;line-height:1.55}
 .status{font-size:14px!important;margin-top:16px!important}
-.loadbar{height:4px;max-width:420px;background:var(--surface);border-radius:2px;margin-top:10px;overflow:hidden}.loadbar span{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.status button{margin-inline-start:10px;min-height:30px;padding:0 14px;font-size:13px}
+.xlink{margin-top:20px !important;font-size:15px !important}.xlink a{color:var(--ink);font-weight:600}
+.loadbar{display:none;height:4px;max-width:420px;background:var(--surface);border-radius:2px;margin-top:10px;overflow:hidden}.loadbar span{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
 </style>
 <header class="top"><div class="wrap">
   <a class="home" href="https://ladydebug.cc/" title="ladydebug.cc"><img src="../assets/favicon-192.png" alt="" width="24" height="24">Home</a>
@@ -75,7 +78,8 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visibl
     <div class="byrow"><span class="by ld tag">GA4, CRM and attribution</span><img class="cat" src="../assets/cat.webp" alt="" width="258" height="184"></div>
     <p>Three modules on a fictional coffee roaster’s GA4 data, ad spend and CRM. Module 1 refreshes the essential functions in short lessons. Module 2 practises everyday tasks with a step-by-step plan for each. Module 3 covers the messy cases you meet in real work and ends with a timed case. Every exercise runs real SQL in your browser and checks your answer.</p>
     <nav class="mods" id="modnav" aria-label="Modules"></nav>
-    <p class="status" id="status">Loading the SQL engine (DuckDB, about 8 MB, once)…</p>
+    <p class="xlink">New to SQL, or practising for Redshift? Start with <a href="../">SQL Learn &amp; Refresh</a>.</p>
+    <p class="status" id="status">The SQL engine (DuckDB, about 8 MB) starts when you click into a query. <button type="button" data-boot>Start it now</button></p>
     <div class="loadbar" aria-hidden="true"><span id="lb"></span></div>
   </div>
 
@@ -207,8 +211,11 @@ const save = () => { store.set('state', state); store.set('notebook', notebook);
 
 // ---------- engine ----------
 function lb(p){ $('#lb').style.width = p + '%'; }
+let booting = null;
+const ensureEngine = () => booting || (booting = boot());
 async function boot(){
   try {
+    $('.loadbar').style.display = 'block'; $('#status').textContent = 'Loading the SQL engine…';
     lb(10);
     const duckdb = await import('./vendor/duckdb-browser.mjs');
     const bundles = { mvp: { mainModule: DUCK + 'duckdb-mvp.wasm', mainWorker: DUCK + 'duckdb-browser-mvp.worker.js' },
@@ -226,6 +233,7 @@ async function boot(){
     for (const s of plan.sql) { try { await conn.query(s); } catch (e) { throw new Error(e.message + ' (while loading data)'); } }
     lb(100); setTimeout(() => $('.loadbar').style.display = 'none', 600);
     const n = await run("SELECT (SELECT COUNT(*) FROM events) e, (SELECT COUNT(*) FROM crm_leads) l");
+    store.set('engine', 1);
     $('#status').textContent = `Ready: ${n.rows[0][0].toLocaleString()} GA4 events and ${n.rows[0][1]} CRM leads loaded. Ctrl/⌘ + Enter runs a query.`;
   } catch (err) {
     $('.loadbar').style.display = 'none';
@@ -335,7 +343,7 @@ async function act(card, a){
   if (a === 'hint') { const s = st(id); if (s.hints < d.hints.length) { s.hints++; save(); card.querySelector('.hints').innerHTML = d.hints.slice(0, s.hints).map(h => '<p>' + h + '</p>').join(''); const b = card.querySelector('[data-act=hint]'); b.textContent = s.hints >= d.hints.length ? 'No more hints' : 'Hint ' + (s.hints + 1) + ' of ' + d.hints.length; } return; }
   if (a === 'sol') { const el = card.querySelector('.sol'); el.style.display = el.style.display === 'block' ? 'none' : 'block'; return; }
   if (a === 'reveal') { const s = st(id); s.revealed = true; s.trapAnswer = card.querySelector('[data-trap]').value; save(); card.querySelector('.ans').style.display = 'block'; if (notebook[id]) { notebook[id].trapA = s.trapAnswer; save(); renderNotebook(); } return; }
-  if (!conn) { msg.className = 'msg bad'; msg.textContent = 'The SQL engine is still loading.'; return; }
+  if (!conn) { msg.className = 'msg'; msg.textContent = 'Starting the SQL engine (first run only)…'; await ensureEngine(); if (!conn) { msg.className = 'msg bad'; msg.textContent = 'The SQL engine couldn’t start. See the note at the top of the page.'; return; } }
   const sql = card.querySelector('textarea').value;
   msg.className = 'msg'; msg.textContent = 'Running…';
   let mine;
@@ -363,6 +371,7 @@ async function act(card, a){
 function unlock(card){ const b = card.querySelector('[data-act=sol]'); if (b && b.disabled) { b.disabled = false; b.textContent = 'Reference answer'; } }
 
 document.addEventListener('click', ev => {
+  if (ev.target.closest('[data-boot]')) { ensureEngine(); return; }
   const j = ev.target.closest('[data-jump]');
   if (j) { ev.preventDefault(); const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
   const cp = ev.target.closest('[data-copy]');
@@ -404,7 +413,11 @@ document.addEventListener('click', ev => {
 const VIEWS = ['course', 'notebook', 'sandbox'];
 function route(){ const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'course'; VIEWS.forEach(x => $('#v-' + x).hidden = x !== v); document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v)); }
 window.addEventListener('hashchange', () => { route(); if (VIEWS.includes(location.hash.slice(1))) window.scrollTo(0, 0); });
-render(); route(); boot();
+render(); route();
+// Start the engine when someone is about to write SQL. Returning visitors have it cached, so it starts right away.
+document.addEventListener('focusin', ev => { if (ev.target.tagName === 'TEXTAREA' && !ev.target.matches('[data-trap],#diag')) ensureEngine(); });
+if (store.get('engine', 0) || location.hash === '#sandbox') ensureEngine();
+window.addEventListener('hashchange', () => { if (location.hash === '#sandbox') ensureEngine(); });
 </script>
 </body>
 </html>
