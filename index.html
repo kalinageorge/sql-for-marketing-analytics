@@ -127,6 +127,11 @@ th{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.02em}td.n,th
 th:last-child,td:last-child{padding-right:0}
 .meta{font-size:13px;color:var(--mute);margin-top:8px}
 .sol{display:none;margin-top:16px}
+pre.code .kw{font-weight:700}pre.code .cm{opacity:.7}
+/* Code: white paper with ink outline, ink text, deep pink keywords */
+pre.code{background:#fff;border:1.5px solid var(--ink);color:var(--ink)}pre.code .kw{color:#b02679}
+code{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.cp{background:#fff}
 </style>
 
 <section id="v-booklet" hidden>
@@ -331,7 +336,10 @@ const NOTES = {
   ex22: 'A ratio under 1 means 90-day revenue doesn’t cover CAC yet. Payback depends on lifetime value, so this is a starting point, not a verdict.'
 };
 
-function code(sql){ return '<pre class="code"><button class="cp" data-copy>Copy</button>' + esc(sql) + '</pre>'; }
+const KW = /\b(SELECT|FROM|WHERE|LEFT|RIGHT|INNER|FULL|OUTER|JOIN|ON|AND|OR|NOT|IN|IS|NULL|AS|GROUP|ORDER|BY|HAVING|LIMIT|WITH|CASE|WHEN|THEN|ELSE|END|DISTINCT|COUNT|SUM|AVG|MIN|MAX|OVER|PARTITION|ROWS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|FIRST_VALUE|DESC|ASC|UNION|ALL|EXISTS|COALESCE|NULLIF|ROUND|USING|DATE_TRUNC|DATEDIFF|DATEADD)\b/g;
+// Highlight SQL keywords (uppercase only, so column names stay plain); comments are left as they are.
+function hl(sql){ return esc(sql).split('\n').map(line => { const i = line.indexOf('--'); const head = i < 0 ? line : line.slice(0, i), tail = i < 0 ? '' : line.slice(i); return head.replace(KW, '<b class="kw">$1</b>') + (tail ? '<span class="cm">' + tail + '</span>' : ''); }).join('\n'); }
+function code(sql){ return '<pre class="code"><button class="cp" data-copy>Copy</button>' + hl(sql) + '</pre>'; }
 function table(res, limit){
   if (!res) return '<p class="meta">Query ran. No rows returned.</p>';
   const num = res.values.length ? res.values[0].map((v,i) => res.values.every(r => r[i] == null || typeof r[i] === 'number')) : [];
