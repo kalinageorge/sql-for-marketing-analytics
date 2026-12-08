@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SQL for Martech: GA4, CRM and Attribution | LadyDebug_</title>
-<meta name="description" content="A practice-first SQL course for marketing analytics: GA4 event data, funnels, sessions, cohorts, CRM stitching and attribution. Real SQL runs in your browser and checks your answers.">
+<meta name="description" content="A step-by-step SQL course for marketing analytics in three modules: refresh the essential functions, practise everyday tasks, then work through real-life edge cases with GA4, CRM and ad data. Real SQL runs in your browser and checks your answers.">
 <meta name="theme-color" content="#fdf6fd">
 <link rel="canonical" href="https://ladydebug.cc/learn-sql/v2/">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
@@ -70,10 +70,11 @@ button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visibl
 
 <section id="v-course">
   <div class="hero">
-    <p class="eyebrow">Practice-first course · 3 days + capstone</p>
+    <p class="eyebrow">Practice-first course · 3 modules + capstone</p>
     <h1>SQL for Martech</h1>
     <div class="byrow"><span class="by ld tag">GA4, CRM and attribution</span><img class="cat" src="../assets/cat.webp" alt="" width="258" height="184"></div>
-    <p>Nine drills and a timed case on a fictional coffee roaster: GA4 export data, ad spend, and a CRM fed by a web form. You get the business context and the task first. Hints come in steps, and the reference answer unlocks only after you’ve tried. Every solved drill drops a clean snippet into your notebook.</p>
+    <p>Three modules on a fictional coffee roaster’s GA4 data, ad spend and CRM. Module 1 refreshes the essential functions in short lessons. Module 2 practises everyday tasks with a step-by-step plan for each. Module 3 covers the messy cases you meet in real work and ends with a timed case. Every exercise runs real SQL in your browser and checks your answer.</p>
+    <nav class="mods" id="modnav" aria-label="Modules"></nav>
     <p class="status" id="status">Loading the SQL engine (DuckDB, about 8 MB, once)…</p>
     <div class="loadbar" aria-hidden="true"><span id="lb"></span></div>
   </div>
@@ -115,15 +116,31 @@ th{font-size:12px;font-weight:600;color:var(--mute)}td.n{text-align:right;font-v
 .trap .ans{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 details.bq{margin-top:16px}details.bq summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
 .sol{display:none;margin-top:16px}
+pre.code .kw{font-weight:700}pre.code .cm{opacity:.7}
+/* Code: white paper with ink outline, ink text, deep pink keywords (same as v1) */
+pre.code{background:#fff;border:1.5px solid var(--ink);color:var(--ink)}pre.code .kw{color:#b02679}
+code{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.cp{background:#fff}
 .cap .timer{font-family:'Zen Dots',sans-serif;font-size:clamp(28px,4vw,40px);font-variant-numeric:tabular-nums}
 .cap .timer.late{color:var(--bad)}
+.mods{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.mods a{font-size:14.5px;text-decoration:none;padding:8px 16px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg)}.mods a b{font-family:'Zen Dots',sans-serif;font-weight:400;margin-inline-end:4px;color:#b0279f}
+.mlabel{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b0279f;margin:0 0 10px}
+.mprog{font-size:14px;color:var(--mute);margin:-12px 0 8px}
+.unit{padding-top:36px;margin-top:28px;border-top:1px solid var(--line)}
+.ut{font-size:22px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.un{font-family:'Zen Dots',sans-serif;font-size:14px;font-weight:400;color:#b0279f}
+.pts{margin:12px 0 16px;padding-inline-start:22px;max-width:88ch}.pts li{margin-bottom:6px}
+.dr.ex{border-top:0;padding-top:0;margin-top:8px}.dr.ex textarea{min-height:120px;background:var(--surface)}
+.unit .dr:not(.ex){margin-top:20px}
+details.plan{margin:4px 0 16px;max-width:88ch}details.plan summary{cursor:pointer;font-weight:600;min-height:32px}details.plan ol{margin:6px 0 0;padding-inline-start:22px}details.plan li{margin-bottom:6px}
+.tipbox{display:none;margin-top:18px;background:var(--surface);border-radius:14px;padding:14px 18px;max-width:88ch}.dr.done .tipbox{display:block}
 .rub label{display:flex;gap:10px;align-items:flex-start;margin:10px 0;max-width:88ch;cursor:pointer}
 .rub input{width:20px;height:20px;margin-top:3px;accent-color:#17151c;flex:none}
 </style>
 
   <article class="step" id="setup">
-    <h2>Step 1: The workspace</h2>
-    <p class="why">The dataset is a fictional coffee roaster that sells online and takes wholesale enquiries from cafés. It runs September to November 2026, and “today” is 1 December. The SQL engine is DuckDB, set up to accept most BigQuery syntax. The traps are planted on purpose; each drill tells you which one to look for.</p>
+    <h2>Before you start: your data</h2>
+    <p class="why">The dataset is a fictional coffee roaster that sells online and takes wholesale enquiries from cafés. It runs September to November 2026, and “today” is 1 December. The SQL engine is DuckDB, set up to accept most BigQuery syntax. Some problems in the data are planted on purpose, and Module 3 works through them one by one.</p>
     <div class="tbls" id="schema"></div>
     <h3 style="font-size:19px;margin:8px 0 10px">Dialect: what runs here vs BigQuery</h3>
     <div class="scroll"><table class="dial"><thead><tr><th>What</th><th>Here</th><th>In BigQuery</th></tr></thead><tbody id="dial"></tbody></table></div>
@@ -133,7 +150,7 @@ details.bq{margin-top:16px}details.bq summary{cursor:pointer;font-weight:600;fon
       <textarea spellcheck="false" aria-label="Warm-up query" id="warm"></textarea>
       <div class="row"><button class="pri" data-act="run">Run</button></div><div class="msg"></div><div class="out scroll"></div></div>
   </article>
-  <div id="days"></div>
+  <div id="modules"></div>
   <article class="step cap" id="capstone"></article>
 </section>
 
@@ -145,7 +162,7 @@ details.bq{margin-top:16px}details.bq summary{cursor:pointer;font-weight:600;fon
 </style>
 <div class="nb">
   <h1>SQL MARTECH notebook</h1>
-  <p>Each solved drill adds your working query, the pattern in one line, and your answer to its trap. Together they make your reference sheet. Copy it as Markdown into Notion, Obsidian or a gist.</p>
+  <p>Each solved exercise adds your working query and the pattern in one line, plus your answer to its trap question where there is one. Together they make your reference sheet. Copy it as Markdown into Notion, Obsidian or a gist.</p>
   <div class="row" style="margin-top:20px"><button class="pri" id="nbcopy">Copy as Markdown</button><button id="nbdl">Download .md</button><button id="nbclear">Clear notebook</button></div>
   <div class="msg" id="nbmsg"></div>
   <div id="nblist"></div>
@@ -175,13 +192,13 @@ ORDER BY spend DESC;</textarea>
 </footer>
 
 <script src="data.js"></script>
-<script src="drills.js"></script>
+<script src="modules.js"></script>
 <script type="module">
 const DUCK = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/dist/';
-const M = window.MARTECH, D = window.MT_DRILLS, $ = s => document.querySelector(s);
+const M = window.MARTECH, C = window.MT_COURSE, $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = {get(k,d){try{const v=localStorage.getItem('sqlmt:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlmt:'+k,JSON.stringify(v))}catch(e){}}};
-const ALL = [...D.DRILLS, D.CAPSTONE];
+const store = {get(k,d){try{const v=localStorage.getItem('sqlmt2:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlmt2:'+k,JSON.stringify(v))}catch(e){}}};
+const ALL = [...C.EXERCISES, C.CAPSTONE];
 const state = store.get('state', {});            // per drill: {tries, hints, solved, trapAnswer, revealed}
 const notebook = store.get('notebook', {});      // per drill: {sql, note, trapQ, trapA, at}
 let conn = null;
@@ -236,40 +253,61 @@ function table(res, limit){
   return '<table><thead><tr>' + res.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table><p class="meta">' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + (res.rows.length > limit ? ', showing ' + limit : '') + '</p>';
 }
 const norm = (res, ordered) => { const rows = res.rows.map(r => r.map(v => v == null ? '∅' : typeof v === 'number' ? (Math.round(v * 100) / 100).toFixed(2) : String(v).trim().replace(/ 00:00:00$/, '')).join('\u0001')); if (!ordered) rows.sort(); return rows; };
-const code = (s) => '<pre class="code"><button class="cp" data-copy>Copy</button>' + esc(s) + '</pre>';
+const KW = /\b(SELECT|FROM|WHERE|LEFT|RIGHT|INNER|FULL|OUTER|CROSS|JOIN|ON|AND|OR|NOT|IN|IS|NULL|AS|GROUP|ORDER|BY|HAVING|QUALIFY|LIMIT|WITH|WINDOW|CASE|WHEN|THEN|ELSE|END|DISTINCT|LIKE|COUNT|COUNTIF|SUM|AVG|MIN|MAX|ANY_VALUE|OVER|PARTITION|ROWS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|DESC|ASC|UNION|ALL|EXISTS|UNNEST|COALESCE|NULLIF|SAFE_DIVIDE|ROUND|LOWER|USING|DATE_TRUNC|DATE_DIFF|PARSE_DATE|TIMESTAMP_MICROS|REGEXP_CONTAINS)\b/g;
+// Highlight SQL keywords (uppercase only, so column names stay plain); comments are left as they are.
+const hl = sql => esc(sql).split('\n').map(line => { const i = line.indexOf('--'); const head = i < 0 ? line : line.slice(0, i), tail = i < 0 ? '' : line.slice(i); return head.replace(KW, '<b class="kw">$1</b>') + (tail ? '<span class="cm">' + tail + '</span>' : ''); }).join('\n');
+const code = (s) => '<pre class="code"><button class="cp" data-copy>Copy</button>' + hl(s) + '</pre>';
 
 // ---------- render ----------
-function drillHTML(d, cap){
+function drillHTML(d, cap, planOpen){
   const s = st(d.id), draft = store.get('draft:' + d.id, '-- your query\n');
+  const plan = d.steps ? `<details class="plan"${planOpen ? ' open' : ''}><summary>Step-by-step plan</summary><ol>${d.steps.map(x => '<li>' + x + '</li>').join('')}</ol></details>` : '';
   return `<div class="dr${s.solved ? ' done' : ''}" data-id="${d.id}">
-    <header>${cap ? '' : `<span class="did">${d.id}</span><h3>${esc(d.title)}</h3>`}<span class="lvl">${esc(d.level || 'Timed case')}</span><span class="tick">Solved</span></header>
-    ${cap ? '' : `<p class="ctx">${d.context}</p>`}<p class="task"><b>Task.</b> ${d.task}</p>
+    <header>${cap ? '' : `<span class="did">${esc(d.id)}</span><h3>${esc(d.title)}</h3>`}<span class="lvl">${cap ? 'Timed case' : 'Exercise'}</span><span class="tick">Solved</span></header>
+    ${d.context ? `<p class="ctx">${d.context}</p>` : ''}<p class="task"><b>Task.</b> ${d.task}</p>${plan}
     <textarea spellcheck="false" aria-label="Your query for ${esc(d.title)}">${esc(draft)}</textarea>
     <div class="row"><button class="pri" data-act="check">Run and check</button><button data-act="run">Run only</button><button data-act="hint">${s.hints >= d.hints.length ? 'No more hints' : 'Hint ' + (s.hints + 1) + ' of ' + d.hints.length}</button><button data-act="sol"${s.tries || s.solved ? '' : ' disabled'}>${s.tries || s.solved ? 'Reference answer' : 'Reference answer (after a try)'}</button></div>
     <div class="hints">${d.hints.slice(0, s.hints).map(h => '<p>' + h + '</p>').join('')}</div>
     <div class="msg"></div><div class="out scroll"></div>
     <div class="sol">${code(d.sol)}</div>
+    ${d.tip ? `<div class="tipbox"><b>Good to know.</b> ${d.tip}</div>` : ''}
     ${d.trap ? `<div class="trap"><h4>${esc(d.trap.title)}</h4><p>${d.trap.q}</p><textarea data-trap aria-label="Your answer to the trap">${esc(s.trapAnswer || '')}</textarea><div class="row"><button data-act="reveal">Compare with mine</button></div><div class="ans"${s.revealed ? ' style="display:block"' : ''}><p>${d.trap.a}</p></div></div>` : ''}
-    ${d.bq ? `<details class="bq"><summary>Run it for real in BigQuery</summary><p class="meta">Paste into your BigQuery sandbox. It reads Google’s public GA4 sample (Nov 2020 – Jan 2021). Nothing is checked there; it’s the same pattern on real data.</p>${code(d.bq)}</details>` : ''}
+    ${d.bq ? `<details class="bq"><summary>Run it for real in BigQuery</summary><p class="meta">Paste into your BigQuery sandbox. It reads Google’s public GA4 sample (Nov 2020 to Jan 2021). Nothing is checked there; it shows the same pattern on real data.</p>${code(d.bq)}</details>` : ''}
   </div>`;
+}
+function modHTML(m){
+  const exs = C.EXERCISES.filter(e => e.module === m.id), done = exs.filter(e => st(e.id).solved).length;
+  const head = `<p class="mlabel">Module ${m.n} · ${esc(m.level)}</p><h2>${esc(m.title)}</h2><p class="why">${esc(m.intro)}</p><p class="mprog" data-mprog="${m.id}">${done} of ${exs.length} exercises solved</p>`;
+  if (m.units) return `<article class="step mod" id="${m.id}">${head}${m.units.map((u, i) => `<section class="unit" id="${m.id}-${u.id}">
+      <h3 class="ut"><span class="un">Lesson ${i + 1}</span>${esc(u.title)}</h3>
+      <ul class="pts">${u.explain.map(p => '<li>' + p + '</li>').join('')}</ul>
+      <div class="dr ex" data-free="1"><p class="meta" style="margin:0 0 8px">Example: run it, then change it</p><textarea spellcheck="false" aria-label="Example for ${esc(u.title)}" class="exq">${esc(u.example)}</textarea>
+      <div class="row"><button data-act="run">Run example</button></div><div class="msg"></div><div class="out scroll"></div></div>
+      ${u.ex.map(x => drillHTML(x)).join('')}</section>`).join('')}</article>`;
+  return `<article class="step mod" id="${m.id}">${head}${m.ex.map(x => drillHTML(x, false, m.id === 'm2')).join('')}</article>`;
 }
 function render(){
   $('#schema').innerHTML = M.SCHEMA.map(t => `<div class="tbl"><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p>${t.cols.map(c => `<div><span>${esc(c[0])}</span><span>${esc(c[2] || c[1])}</span></div>`).join('')}</div>`).join('');
-  $('#dial').innerHTML = D.SETUP.dialect.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
-  $('#warm').value = D.SETUP.warmup;
-  $('#days').innerHTML = D.DAYS.map((day, i) => `<article class="step" id="${day.id}"><h2>Step ${i + 2}: ${esc(day.title)}</h2><p class="why">${esc(day.why)}</p>${D.DRILLS.filter(x => x.day === day.id).map(x => drillHTML(x)).join('')}</article>`).join('');
-  const C = D.CAPSTONE, cs = st('CAP');
-  $('#capstone').innerHTML = `<h2>Step 5: ${esc(C.title)}</h2><p class="why">${esc(C.brief)}</p>
+  $('#dial').innerHTML = C.SETUP.dialect.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+  $('#warm').value = C.SETUP.warmup;
+  $('#modnav').innerHTML = '<a href="#course" data-jump="setup">Your data</a>' + C.MODULES.map(m => `<a href="#course" data-jump="${m.id}"><b>${m.n}</b> ${esc(m.title)}</a>`).join('') + '<a href="#course" data-jump="capstone">Capstone</a>';
+  $('#modules').innerHTML = C.MODULES.map(modHTML).join('');
+  const K = C.CAPSTONE, cs = st('CAP');
+  $('#capstone').innerHTML = `<p class="mlabel">Module 3 · Final case</p><h2>${esc(K.title)}</h2><p class="why">${esc(K.brief)}</p>
     <div class="row"><span class="timer" id="timer">45:00</span><button id="tstart">${cs.start ? 'Restart timer' : 'Start the 45-minute timer'}</button></div>
-    ${drillHTML(C, true)}
+    ${drillHTML(K, true)}
     <h3 style="font-size:19px;margin:28px 0 8px">Your diagnosis</h3>
     <textarea id="diag" style="font-family:inherit;min-height:160px" aria-label="Your diagnosis">${esc(cs.diagnosis || '')}</textarea>
-    <h3 style="font-size:19px;margin:24px 0 4px">Score yourself</h3><div class="rub">${C.rubric.map((r, i) => `<label><input type="checkbox" data-rub="${i}"${(cs.rubric || [])[i] ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('')}</div>
+    <h3 style="font-size:19px;margin:24px 0 4px">Score yourself</h3><div class="rub">${K.rubric.map((r, i) => `<label><input type="checkbox" data-rub="${i}"${(cs.rubric || [])[i] ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('')}</div>
     <p class="meta" id="rscore"></p><div class="row"><button class="pri" id="capsave">Save case to notebook</button></div>`;
   score(); progress(); renderNotebook(); tick();
 }
-function progress(){ const n = D.DRILLS.filter(d => st(d.id).solved).length; $('#count').textContent = n + ' / ' + D.DRILLS.length + ' solved'; $('#bar').style.width = (100 * n / D.DRILLS.length) + '%'; }
-function score(){ const r = st('CAP').rubric || []; $('#rscore').textContent = r.filter(Boolean).length + ' of ' + D.CAPSTONE.rubric.length + ' points'; }
+function progress(){
+  const n = C.EXERCISES.filter(d => st(d.id).solved).length;
+  $('#count').textContent = n + ' / ' + C.EXERCISES.length + ' solved'; $('#bar').style.width = (100 * n / C.EXERCISES.length) + '%';
+  C.MODULES.forEach(m => { const el = document.querySelector(`[data-mprog="${m.id}"]`), exs = C.EXERCISES.filter(e => e.module === m.id); if (el) el.textContent = exs.filter(e => st(e.id).solved).length + ' of ' + exs.length + ' exercises solved'; });
+}
+function score(){ const r = st('CAP').rubric || []; $('#rscore').textContent = r.filter(Boolean).length + ' of ' + C.CAPSTONE.rubric.length + ' points'; }
 
 // ---------- notebook ----------
 function md(){
@@ -287,9 +325,9 @@ function renderNotebook(){
   const ids = ALL.map(d => d.id).filter(id => notebook[id]);
   $('#nblist').innerHTML = ids.length ? ids.map(id => { const e = notebook[id], d = ALL.find(x => x.id === id);
     return `<div class="nbe"><h2>${id === 'CAP' ? '' : esc(id) + ' · '}${esc(d.title)}</h2><p><b>Pattern:</b> ${esc(e.note)}</p>${code(e.sql)}${e.trapQ ? `<p><b>Trap:</b> ${esc(strip(e.trapQ))}</p><p><b>My answer:</b> ${esc(e.trapA || 'not written yet')}</p>` : ''}${e.diagnosis ? `<p><b>Diagnosis:</b> ${esc(e.diagnosis)}</p><p class="meta">${esc(e.score)}</p>` : ''}</div>`; }).join('')
-    : '<p class="empty">Nothing here yet. Solve a drill and its snippet lands here.</p>';
+    : '<p class="empty">Nothing here yet. Solve an exercise and its snippet lands here.</p>';
 }
-function addNote(d, sql){ notebook[d.id] = Object.assign(notebook[d.id] || {}, { sql, note: d.note ? d.note.text : 'Capstone query', trapQ: d.trap ? d.trap.q : '', trapA: st(d.id).trapAnswer || '', at: Date.now() }); save(); renderNotebook(); }
+function addNote(d, sql){ notebook[d.id] = Object.assign(notebook[d.id] || {}, { sql, note: d.note || 'Capstone query', trapQ: d.trap ? d.trap.q : '', trapA: st(d.id).trapAnswer || '', at: Date.now() }); save(); renderNotebook(); }
 
 // ---------- actions ----------
 async function act(card, a){
@@ -307,7 +345,7 @@ async function act(card, a){
   const s = st(id); s.tries++;
   const want = await run(d.sol), A = norm(mine, d.ordered), B = norm(want, d.ordered);
   if (mine.cols.length === want.cols.length && A.length === B.length && A.every((v, i) => v === B[i])) {
-    s.solved = true; msg.className = 'msg ok'; msg.textContent = d.trap ? 'Correct. Now the trap below: answer it in your own words before you compare.' : 'Correct.';
+    s.solved = true; msg.className = 'msg ok'; msg.textContent = d.trap ? 'Correct. Now the trap below: answer it in your own words, then compare.' : 'Correct.';
     card.classList.add('done'); addNote(d, sql); progress();
   } else {
     const tips = [];
@@ -325,6 +363,8 @@ async function act(card, a){
 function unlock(card){ const b = card.querySelector('[data-act=sol]'); if (b && b.disabled) { b.disabled = false; b.textContent = 'Reference answer'; } }
 
 document.addEventListener('click', ev => {
+  const j = ev.target.closest('[data-jump]');
+  if (j) { ev.preventDefault(); const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
   const cp = ev.target.closest('[data-copy]');
   if (cp) { const txt = cp.parentElement.textContent.replace(/^(Copy|Copied|Select & copy)/, ''); navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1200); }, () => cp.textContent = 'Select & copy'); return; }
   const b = ev.target.closest('[data-act]'); if (b) act(b.closest('.dr'), b.dataset.act);
@@ -345,7 +385,7 @@ document.addEventListener('keydown', ev => {
 function tick(){
   const c = st('CAP'), el = $('#timer'); if (!el) return;
   if (!c.start) { el.textContent = '45:00'; return; }
-  const left = D.CAPSTONE.minutes * 60 - Math.floor((Date.now() - c.start) / 1000), a = Math.abs(left);
+  const left = C.CAPSTONE.minutes * 60 - Math.floor((Date.now() - c.start) / 1000), a = Math.abs(left);
   el.textContent = (left < 0 ? '−' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
   el.classList.toggle('late', left < 0);
 }

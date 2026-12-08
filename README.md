@@ -44,21 +44,20 @@ Each entry says what it does and gives one example. It also shows whether it run
 
 ## v2: SQL for Martech
 
-A harder, practice-first course in [`v2/`](v2/), live at https://ladydebug.cc/learn-sql/v2/. It covers GA4 event data, CRM pipelines and attribution in 3 days and a timed capstone:
+A step-by-step course in [`v2/`](v2/), live at https://ladydebug.cc/learn-sql/v2/. It has three modules and a timed capstone, all built on GA4, CRM and ad data:
 
-| Day | Drills |
-| --- | --- |
-| 1 | Campaign KPIs with safe maths · Ecommerce funnel · Revenue hygiene |
-| 2 | True sessions and page paths · Repeat-purchase cohorts · Rolling 7-day ROAS |
-| 3 | Session source and medium from params · Spend to pipeline without fan-out · First, last and last non-direct touch |
-| Capstone | Paid search spend rose but pipeline didn't (45 minutes) |
+| Module | Level | What you do |
+| --- | --- | --- |
+| 1. Refresh the essentials | Beginner | 9 short lessons (SELECT and filters, totals, safe ratios, CASE and COALESCE, dates, joins, CTEs, window functions, GA4 event_params). Each has a runnable example and 1 or 2 exercises (15 in all). |
+| 2. Everyday tasks | Intermediate | 7 common requests: KPI report, week-over-week spend, funnel, landing pages, lead-to-opportunity rate, repeat-purchase cohorts, page paths. Each comes with a step-by-step plan. |
+| 3. Real-life edge cases | Advanced | 6 messy cases: duplicate and test orders, bots and internal traffic, hand-tagged UTMs, time zones in rolling ROAS, join fan-out, attribution models. Then a 45-minute capstone. |
 
 How it works:
 - **Engine.** SQL runs on DuckDB in the browser, which accepts most BigQuery syntax: `UNNEST(event_params) AS p`, `SAFE_DIVIDE`, `QUALIFY`, `PARSE_DATE`, `TIMESTAMP_MICROS`.
-- **Data.** A fictional coffee roaster with a GA4 export (nested `event_params`, `items` and `_table_suffix` with intraday rows), `ad_spend`, `crm_leads` and `crm_opportunities`. Traps are planted on purpose: duplicate purchases, shared `ga_session_id`s, missing UTMs, time zone gaps, webhook duplicates and fan-out.
-- **Teaching.** Hints come in steps, the reference answer unlocks after a try, and each solved drill ends with a trap question.
+- **Data.** A fictional coffee roaster with a GA4 export (nested `event_params`, `items` and `_table_suffix` with intraday rows), `ad_spend`, `crm_leads` and `crm_opportunities`.
+- **Teaching.** Hints come in steps, the reference answer unlocks after a try, and exercises in Modules 2 and 3 end with a trap question.
 - **Notebook.** Exports your snippets and trap answers as Markdown.
-- **Real data.** Some drills include a "Run it for real" query for Google's public GA4 sample in BigQuery.
+- **Real data.** Some exercises include a "Run it for real" query for Google's public GA4 sample in BigQuery.
 
 The first visit downloads the DuckDB WebAssembly engine (about 8 MB) from jsDelivr.
 

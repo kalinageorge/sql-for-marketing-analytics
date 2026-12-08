@@ -4,7 +4,7 @@ import { DuckDBInstance } from '@duckdb/node-api';
 import { createRequire } from 'module';
 import fs from 'fs'; import os from 'os'; import path from 'path';
 const require = createRequire(import.meta.url);
-const M = require('../v2/data.js'), D = require('../v2/drills.js');
+const M = require('../v2/data.js'), C = require('../v2/modules.js');
 
 const plan = M.loadPlan(M.generate());
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'martech-'));
@@ -14,7 +14,8 @@ await c.run(`SET file_search_path = '${dir}'`);
 for (const s of plan.sql) await c.run(s);
 
 let failed = 0;
-const all = [...D.DRILLS, D.CAPSTONE, { id: 'warm-up', title: 'Warm-up', sol: D.SETUP.warmup }];
+const all = [...C.EXERCISES, C.CAPSTONE, { id: 'warm-up', title: 'Warm-up', sol: C.SETUP.warmup },
+  ...C.MODULES[0].units.map(u => ({ id: 'ex ' + u.id, title: 'Lesson example: ' + u.title, sol: u.example }))];
 for (const d of all) {
   try {
     const rows = (await c.runAndReadAll(M.bqUnnest(d.sol))).getRows().length;
